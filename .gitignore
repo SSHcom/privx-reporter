@@ -13,7 +13,6 @@ venv/
 
 # UV
 .uv/
-uv.lock
 
 # IDE
 /.vscode/
