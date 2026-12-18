@@ -47,6 +47,8 @@ They can run as separate instances or share a single combined instance. When sha
 
 Database migrations are applied automatically when the Sync Server or UI starts. They can also be run explicitly from a CLI host with `admin migration up`.
 
+The PrivX API client used by all components needs a role with the permissions listed in [PrivX permissions](../PRIVX_PERMISSIONS.md).
+
 ## Supported platforms
 
 SSH supports the distributed model on **Rocky Linux** or **Red Hat Enterprise Linux** hosts with Docker Engine:
@@ -172,6 +174,8 @@ Use [`release/reporter_ui/docker-compose-ui-mapped.yml`](../../../release/report
 ```sh
 docker compose -f docker-compose-ui-mapped.yml up -d
 ```
+
+Set `SYNC_SOURCES` on the UI host to the same value as for the Sync Server. `create_env` does not ask for it in a distributed installation. Without it, most of the [Sync Overview dashboard](../UI_ADMIN_GUIDE.md#sync-overview-dashboard) shows "Not available".
 
 ### Set UI super-admin password
 

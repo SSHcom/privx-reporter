@@ -216,6 +216,8 @@ Changing the configuration differs depending on the storage medium:
 
 ### 6 ) Post installation notes
 
+The PrivX API client needs a role with the permissions listed in [PrivX permissions](../PRIVX_PERMISSIONS.md).
+
 If the configuration medium is the database, go through the following in the App Configuration page:
   - Configure the Sync Server to make it start collecting PrivX records
   - Configure OIDC providers (if used)

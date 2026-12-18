@@ -197,9 +197,9 @@ Without regeneration, command metadata changes are not applied and related CLI/U
 
 **Symptom:** you changed files under `apps/python/`, but runtime behavior is unchanged — `ModuleNotFoundError`, old logic still running, or data files (migrations, CSVs) still showing old content. Deleting `.venv` and re-running `uv sync` doesn't help.
 
-**Root cause:** `uv sync` snapshots `lib/`, `reports/`, `administration/`, `sync_server/`, and `backup_server/` into `.venv/lib/python*/site-packages/`. The installed copies shadow your working tree — this applies to all `bin/*` wrappers including `bin/serve_ui`. Only `ui/` is not snapshotted and is always live. Non-Python files (migrations, CSVs) in those trees are also read from the snapshot.
+**Root cause:** `uv sync` snapshots `lib/`, `reports/`, `administration/`, `sync_server/`, and `backup_server/` into `.venv/lib/python*/site-packages/`. The installed copies shadow your working tree unless `apps/python` comes first on `PYTHONPATH`. The `bin/*` wrappers set this, so they always run your working tree, including non-Python files (migrations, CSVs). You only see stale code when you bypass them, for example with `uv run sync-server`, `uv run python -m sync_server.main` or an IDE launch configuration.
 
-**Fix:**
+**Fix:** use the `bin/*` wrappers, or refresh the snapshot:
 
 ```bash
 uv sync --reinstall

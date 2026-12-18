@@ -4,7 +4,7 @@ silent: true
 
 vars:
   PYTHON_LINT_PATHS: apps/python tests/python live_test
-  PYTHON_TEST_DATABASE: tests/python/lib/database/models/test_schema_parity.py
+  PYTHON_TEST_DATABASE: tests/python/lib/database/models/test_schema_parity.py tests/python/ui/components
 
 tasks:
   default:
@@ -38,9 +38,9 @@ tasks:
       - uv run mypy
 
   test:
-    desc: Run all tests with pytest
+    desc: Run all tests except database tests (see test-database)
     cmds:
-      - uv run pytest
+      - uv run pytest -m "not database"
 
   test-unit:
     desc: Run only unit tests

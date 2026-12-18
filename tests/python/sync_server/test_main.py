@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from lib.env_sync import AUDIT_EVENT_SOURCE, CONCURRENT_SOURCE, CONNECTION_SOURCE, TREND_SOURCE
+from lib.env_sync import AUDIT_EVENT_SOURCE, CONCURRENT_SOURCE, CONNECTION_SOURCE, LOGIN_SOURCE, TREND_SOURCE
 from sync_server.main import _sync_trend_daily_if_due, main
 
 
@@ -39,6 +39,33 @@ def test_main_runs_only_configured_source() -> None:
 
     mock_sync_audit_events.assert_called_once()
     mock_sync_connections.assert_not_called()
+
+
+@pytest.mark.unit
+def test_main_runs_logins_on_audit_interval_without_audit_source() -> None:
+    config = MagicMock()
+    config.sources = [LOGIN_SOURCE]
+    config.batch_size = 100
+    config.max_range_hours = 48
+    config.sync_trend_hour = None
+    config.audit_event_config = _SourceConfig(minutes=1, range_minutes=30, retention_days=7)
+    config.connection_config = _SourceConfig(minutes=5, range_minutes=30, retention_days=7)
+    api = MagicMock()
+
+    with (
+        patch("sync_server.main.SyncConfig", return_value=config),
+        patch("sync_server.main.init_databases"),
+        patch("sync_server.main.get_privx_client", return_value=api),
+        patch("sync_server.main.sync_login_summary") as mock_sync_logins,
+        patch("sync_server.main.sync_audit_events") as mock_sync_audit_events,
+        patch("sync_server.main.time.time", side_effect=[120.0, 150.0, 180.0]),
+        patch("sync_server.main.time.sleep", side_effect=[None, None, KeyboardInterrupt]),
+    ):
+        main()
+
+    assert mock_sync_logins.call_count == 2
+    mock_sync_logins.assert_called_with(api, 30, 100, max_range_hours=48)
+    mock_sync_audit_events.assert_not_called()
 
 
 @pytest.mark.unit

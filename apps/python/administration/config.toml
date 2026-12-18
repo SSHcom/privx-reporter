@@ -26,7 +26,7 @@ description = """\
 Data sync operations
 
 Subcommands:
-  backfill  Backfill audit events and connections from PrivX
+  backfill  Backfill audit events, connections and logins from PrivX
   trend     Backfill system trend from local sync DB
 """
 
@@ -82,7 +82,7 @@ help = "Show applied and pending migrations"
 help = "Apply pending migrations"
 
 [sync.subcommands.backfill]
-help = "Backfill historical audit events and connections from PrivX API"
+help = "Backfill historical audit events, connections and logins from PrivX API"
 
 [sync.subcommands.backfill.options.days]
 flags = ["--days"]
@@ -97,7 +97,7 @@ help = "Start date for backfill in YYYY-MM-DD format (syncs from this date until
 [sync.subcommands.backfill.options.source]
 flags = ["--source"]
 required = false
-help = "Data source to backfill: audit, connection, or all (default: all)"
+help = "Data source to backfill: audit, connection, login, or all (default: all)"
 
 [sync.subcommands.backfill.options.batch_size]
 flags = ["--batch-size"]

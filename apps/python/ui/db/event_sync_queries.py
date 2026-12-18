@@ -15,7 +15,13 @@ if TYPE_CHECKING:
 
 # Audit event codes used by the "Sync Overview" dashboard (see SYNC_OVERVIEW.md).
 SYNC_OVERVIEW_EVENT_CODES: frozenset[int] = frozenset(
-    {301, 303, 304, 900, 320, 321, 322, 323, 342, 343, 1706, 1707, 2000, 2306}
+    {301, 303, 304, 900, 320, 321, 322, 323, 342, 343, 1301, 1706, 1707, 2000, 2306}
+)
+
+# Audit event codes with severity Alert or Critical, for the "Critical alerts" widget on the same dashboard.
+# 1301 and 1706 are also in the list above, because other widgets use them too.
+SYNC_OVERVIEW_ALERT_EVENT_CODES: frozenset[int] = frozenset(
+    {0, 1, 99, 325, 335, 338, 405, 930, 932, 1001, 1002, 1003, 1006, 1301, 1608, 1706, 2003, 2308, 2311}
 )
 
 

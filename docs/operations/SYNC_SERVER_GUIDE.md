@@ -11,6 +11,7 @@ Supported sources:
 - Concurrent session stats (continuous background refresh)
 - Audit events
 - Connections
+- Logins (counts per user, not raw events)
 
 On startup, the sync server:
 - Loads and validates sync configuration from environment variables.
@@ -23,7 +24,7 @@ Loop resilience:
 - Each sync cycle is wrapped in exception handling, so unexpected source errors do not terminate the server process.
 - On non-interrupt failures, the cycle logs the error and retries on the next loop iteration.
 
-For each due source run, it:
+For each due audit or connection run, it:
 - Uses an effective sync start point (latest local timestamp, or first-run look-back window).
 - Splits the full sync range into adaptive time windows (smallest configured size first).
 - Fetches each time window from PrivX in offset-paginated API batches.
@@ -37,12 +38,14 @@ For each due source run, it:
 Data tables:
 - `audit_event`: timestamp, deterministic `record_id`, event metadata, full payload JSON
 - `connection`: timestamp, deterministic `record_id`, full payload JSON
+- `login_summary`: one row per 2 hours with login counts per user
 
-Primary key for both:
-- `(timestamp, record_id)`
+Primary key:
+- `audit_event` and `connection`: `(timestamp, record_id)`
+- `login_summary`: `timestamp` (start of the 2-hour period)
 
 Retention:
-- Both tables are Timescale hypertables with retention policies configured from source settings.
+- All three are Timescale hypertables with retention policies. `audit_event` and `connection` use the source settings, `login_summary` is fixed at 31 days.
 
 ## Source-Specific Notes
 
@@ -56,6 +59,16 @@ Connection sync:
 - Uses `connected` timestamp for ordering/filtering.
 - Requires both `id` and `connected` to build `record_id`; invalid rows are skipped.
 - Does not use `created` for `record_id` because `created` reflects when the record was stored, which can differ from the actual connection event time (`connected`); using `connected` keeps idempotency keys aligned with the sync timestamp source.
+- Rows are written once and never updated. A connection that is open when it is synced keeps status `CONNECTED`, without end time and duration, also after it has ended. Do not rely on these fields in the synced data.
+
+Logins sync (`login` in `SYNC_SOURCES`):
+- Counts logins (audit event `100`) into `login_summary` instead of storing the raw events. It does not depend on the `audit` source or on event `100` being enabled. Leave event `100` disabled unless you need the raw events: enabling it also stores every login in `audit_event`.
+- Each row covers 2 hours and holds login counts per user and 15-minute slot, separately for people and API clients. Periods without logins have no row.
+- `last_synced` is the newest login counted into the row. Only newer logins are added, in the same transaction that advances it, so re-runs never count a login twice.
+- A login that PrivX returns late, with a timestamp older than `last_synced`, is not counted.
+- Runs on the `SYNC_AUDIT` interval. The first run starts at the 2-hour bucket that contains `now - range_minutes`. Adaptive time windows are not used.
+- Retention is fixed at 31 days. Catch-up after downtime is limited to 31 days or `SYNC_MAX_RANGE_HOURS`, whichever is shorter.
+- Table size depends on the number of distinct users per 15-minute slot, not on the number of logins. Worst case, 100,000 logins per day all from different users, is roughly 5 MB per day. If that is not acceptable, leave `login` out of `SYNC_SOURCES`.
 
 ## Data Integrity
 

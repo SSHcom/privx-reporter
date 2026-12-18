@@ -54,7 +54,7 @@ SYNC_FIELDS = [
     FieldDef(
         key="SYNC_SOURCES",
         label="Sync sources (comma-separated)",
-        description="Source order to sync, for example trends,concurrent,connection,audit.",
+        description="Source order to sync, for example trends,concurrent,connection,audit,login.",
         validator=validate_non_empty,
     ),
     FieldDef(

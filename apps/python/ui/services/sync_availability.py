@@ -33,6 +33,11 @@ def connections_synced() -> bool:
     return "connection" in _snapshot()["sources"]
 
 
+def logins_synced() -> bool:
+    """True when 'login' is one of the configured SYNC_SOURCES."""
+    return "login" in _snapshot()["sources"]
+
+
 def missing_event_codes(codes: Iterable[int]) -> list[int]:
     """Audit event codes in `codes` that are not synced (all of them if 'audit' is not a sync source)."""
     enabled = _snapshot()["event_codes"]
@@ -50,6 +55,13 @@ def connections_placeholder(title: str | None) -> None:
     show_placeholder(
         title,
         "Not available. Enable by adding 'connection' to Sync Sources in App Config.",
+    )
+
+
+def logins_placeholder(title: str | None) -> None:
+    show_placeholder(
+        title,
+        "Not available. Enable by adding 'login' to Sync Sources in App Config.",
     )
 
 

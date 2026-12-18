@@ -49,6 +49,7 @@ def test_get_audit_events_with_custom_parameters(mock_api: MagicMock, mock_respo
         sort_key="action",
         limit=50,
         offset=10,
+        keywords="User-logged-in",
     )
 
     assert result["count"] == 1
@@ -59,6 +60,7 @@ def test_get_audit_events_with_custom_parameters(mock_api: MagicMock, mock_respo
     assert call_kwargs["audit_event_params"]["start_time"] == "2024-01-01T00:00:00Z"
     assert call_kwargs["audit_event_params"]["end_time"] == "2024-01-01T23:59:59Z"
     assert call_kwargs["audit_event_params"]["sort_key"] == "action"
+    assert call_kwargs["audit_event_params"]["keywords"] == "User-logged-in"
 
 
 @pytest.mark.unit

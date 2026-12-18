@@ -5,7 +5,12 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from ui.db.event_sync_queries import SYNC_OVERVIEW_EVENT_CODES, list_event_sync_rows, set_events_enabled
+from ui.db.event_sync_queries import (
+    SYNC_OVERVIEW_ALERT_EVENT_CODES,
+    SYNC_OVERVIEW_EVENT_CODES,
+    list_event_sync_rows,
+    set_events_enabled,
+)
 
 EVENT_SYNC_ANCHOR = "event-sync"
 _FEEDBACK_KEY = "event_sync_selector_feedback"
@@ -25,12 +30,15 @@ def _apply(codes: list[int], enabled: bool) -> None:
 
 
 _WARNING_TEXT = """\
+#### ⚠️ IMPORTANT – Read before enabling more events
+
 **Fixed events** are always synced when audit event sync is enabled. Some reports depend on them, so they \
 cannot be disabled.
 
 **All other events are optional.** Enable them only if you need them for:
 
-- the **Sync Overview** dashboard widgets (use *Show: Sync Overview* to list these events), or
+- the **Sync Overview** dashboard widgets (use *Show: Sync Overview* and *Show: Sync Overview – Alerts* \
+to list these events), or
 - your own use: custom reports, or external tools that read the events from the sync database table.
 
 **Disable events that are not used for anything.** Every occurrence of an enabled event is stored as a database \
@@ -54,8 +62,7 @@ def render_event_sync_selector() -> None:
         if feedback:
             getattr(st, feedback[0])(feedback[1])
 
-        with st.expander("IMPORTANT – Read before enabling more events", expanded=False):
-            st.markdown(_WARNING_TEXT)
+        st.warning(_WARNING_TEXT)
 
         df = pd.DataFrame(rows)
         search_col, severity_col, state_col = st.columns([2, 2, 2])
@@ -63,7 +70,7 @@ def render_event_sync_selector() -> None:
         severities = severity_col.multiselect("Severity", sorted(df["severity"].unique()), key="event_sync_severity")
         state = state_col.radio(
             "Show",
-            ["All", "Enabled", "Disabled", "Fixed", "Sync Overview"],
+            ["All", "Enabled", "Disabled", "Fixed", "Sync Overview", "Sync Overview – Alerts"],
             horizontal=True,
             key="event_sync_state",
         )
@@ -84,6 +91,8 @@ def render_event_sync_selector() -> None:
             mask &= df["fixed"]
         elif state == "Sync Overview":
             mask &= df["code"].isin(SYNC_OVERVIEW_EVENT_CODES)
+        elif state == "Sync Overview – Alerts":
+            mask &= df["code"].isin(SYNC_OVERVIEW_ALERT_EVENT_CODES)
         shown = df[mask]
         editable_codes = [int(c) for c in shown.loc[~shown["fixed"], "code"]]
 

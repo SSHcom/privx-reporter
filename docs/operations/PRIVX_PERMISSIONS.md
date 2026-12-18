@@ -10,7 +10,7 @@ This document lists the PrivX role permissions required for the Reporter API cli
 | `roles-view` | Role reports, access reports, dashboard role counts |
 | `users-view` | User reports, dashboard local user counts, auth method distribution |
 | `connections-view` | Connection reports, sync server connection sync |
-| `logs-view` | Audit event sync, event reports |
+| `logs-view` | Audit event sync, logins sync, event reports |
 | `vault-add` | Secrets report (search_secrets requires vault access) |
 | `sources-view` | Dashboard directory sources, source counts |
 | `workflows-view` | Dashboard workflow counts |
@@ -24,6 +24,7 @@ This document lists the PrivX role permissions required for the Reporter API cli
 | `connections-playback` | Connection details report (full connection data) |
 | `api-clients-manage` | Dashboard API client counts |
 | `settings-view` | Certificate status dashboard (get_certificates_list) |
+| `licenses-manage` | License widget on the Sync Overview dashboard (get_license). Without it, the widget shows a message instead |
 
 ---
 
@@ -68,7 +69,14 @@ This document lists the PrivX role permissions required for the Reporter API cli
 
 | Endpoint | Method | SDK Method | Permission | Used By |
 |---|---|---|---|---|
-| `/auditevents/search` | POST | `search_audit_events()` | `logs-view` | Audit event sync server |
+| `/auditevents/search` | POST | `search_audit_events()` | `logs-view` | Audit event sync, logins sync |
+| `/components` | GET | `get_privx_components_status()` | Not determined. If it is missing, the widget shows a 403 message | Instance health widget on the Sync Overview dashboard |
+
+### License Manager (`/license-manager/api/v1/`)
+
+| Endpoint | Method | SDK Method | Permission | Used By |
+|---|---|---|---|---|
+| `/license` | GET | `get_license()` | `licenses-manage` (optional) | License widget on the Sync Overview dashboard |
 
 ### Auth (`/auth/api/v1/`)
 
@@ -130,7 +138,7 @@ api-clients-manage
 settings-view
 ```
 
-This provides read-only access to all data needed for reporting and dashboard functionality. No `*-manage` permissions are needed except `access-groups-manage` (required for searching access groups) and `api-clients-manage` (for listing API clients).
+This provides read-only access to all data needed for reporting and dashboard functionality. No `*-manage` permissions are needed except `access-groups-manage` (required for searching access groups) and `api-clients-manage` (for listing API clients). Add `licenses-manage` only if you want the License widget on the Sync Overview dashboard. The Reporter only reads the license, but the name suggests that the permission also allows changing it.
 
 ---
 
