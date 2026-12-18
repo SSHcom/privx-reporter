@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 from typing import TYPE_CHECKING
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -23,20 +24,20 @@ def test_get_oidc_config_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_get_oidc_config_prefixed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test OIDC config with provider-specific prefix."""
-    monkeypatch.delenv("KEYCLOAK_OIDC_PROMPT", raising=False)
+    monkeypatch.delenv("OIDC_1_PROMPT", raising=False)
     env = {
-        "KEYCLOAK_OIDC_ISSUER": "http://keycloak-issuer",
-        "KEYCLOAK_OIDC_CLIENT_ID": "keycloak-id",
-        "KEYCLOAK_OIDC_CLIENT_SECRET": "keycloak-secret",
-        "KEYCLOAK_OIDC_REDIRECT_URI": "http://keycloak-redirect",
-        "KEYCLOAK_OIDC_POST_LOGOUT_REDIRECT_URI": "http://keycloak-logout",
-        "KEYCLOAK_OIDC_STATE_SECRET": "keycloak-state-secret",
-        "KEYCLOAK_OIDC_SCOPES": "openid email",
+        "OIDC_1_ISSUER": "http://keycloak-issuer",
+        "OIDC_1_CLIENT_ID": "keycloak-id",
+        "OIDC_1_CLIENT_SECRET": "keycloak-secret",
+        "OIDC_1_REDIRECT_URI": "http://keycloak-redirect",
+        "OIDC_1_POST_LOGOUT_REDIRECT_URI": "http://keycloak-logout",
+        "OIDC_1_STATE_SECRET": "keycloak-state-secret",
+        "OIDC_1_SCOPES": "openid email",
     }
     for k, v in env.items():
         monkeypatch.setenv(k, v)
 
-    config = oidc._get_oidc_config("keycloak")
+    config = oidc._get_oidc_config("1")
     assert config["issuer"] == "http://keycloak-issuer"
     assert config["client_id"] == "keycloak-id"
     assert config["client_secret"] == "keycloak-secret"
@@ -48,29 +49,29 @@ def test_get_oidc_config_prefixed(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_get_oidc_config_prefixed_prompt_override(monkeypatch: pytest.MonkeyPatch) -> None:
     """Provider-specific prompt should be loaded when explicitly configured."""
     env = {
-        "ENTRA_OIDC_ISSUER": "http://entra-issuer",
-        "ENTRA_OIDC_CLIENT_ID": "entra-id",
-        "ENTRA_OIDC_CLIENT_SECRET": "entra-secret",
-        "ENTRA_OIDC_REDIRECT_URI": "http://entra-redirect",
-        "ENTRA_OIDC_POST_LOGOUT_REDIRECT_URI": "http://entra-logout",
-        "ENTRA_OIDC_STATE_SECRET": "entra-state-secret",
-        "ENTRA_OIDC_PROMPT": "select_account",
+        "OIDC_2_ISSUER": "http://entra-issuer",
+        "OIDC_2_CLIENT_ID": "entra-id",
+        "OIDC_2_CLIENT_SECRET": "entra-secret",
+        "OIDC_2_REDIRECT_URI": "http://entra-redirect",
+        "OIDC_2_POST_LOGOUT_REDIRECT_URI": "http://entra-logout",
+        "OIDC_2_STATE_SECRET": "entra-state-secret",
+        "OIDC_2_PROMPT": "select_account",
     }
     for k, v in env.items():
         monkeypatch.setenv(k, v)
 
-    config = oidc._get_oidc_config("entra")
+    config = oidc._get_oidc_config("2")
     assert config["prompt"] == "select_account"
 
 
-def test_get_provider_display_name() -> None:
-    """Test mapping of provider IDs to display names."""
-    assert oidc._get_provider_display_name("oidc") == "Oidc"
-    assert oidc._get_provider_display_name("keycloak") == "Keycloak"
-    assert oidc._get_provider_display_name("entra") == "Entra ID"
-    assert oidc._get_provider_display_name("okta") == "Okta"
-    assert oidc._get_provider_display_name("google") == "Google"
-    assert oidc._get_provider_display_name("custom") == "Custom"
+def test_get_provider_display_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Slots map to configured/default names; unknown ids fall back to OIDC."""
+    monkeypatch.delenv("OIDC_1_NAME", raising=False)
+    monkeypatch.setenv("OIDC_2_NAME", "Entra ID")
+    assert oidc._get_provider_display_name("1") == "OIDC 1"
+    assert oidc._get_provider_display_name("2") == "Entra ID"
+    assert oidc._get_provider_display_name("oidc") == "OIDC"
+    assert oidc._get_provider_display_name("keycloak") == "OIDC"
 
 
 def test_auto_provision_require_email_default_true(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -298,7 +299,7 @@ def test_render_oidc_login_encrypts_pkce_verifier_in_state(monkeypatch: pytest.M
     assert "pkce-verifier" not in str(signed_payloads[0])
     assert st_stub.session_state == {}
 
-    auth_url = rendered[0].split('href="', 1)[1].split('"', 1)[0]
+    auth_url = html.unescape(rendered[0].split('href="', 1)[1].split('"', 1)[0])
     params = parse_qs(urlparse(auth_url).query)
     assert params["code_challenge"] == ["pkce-challenge"]
     assert params["code_challenge_method"] == ["S256"]

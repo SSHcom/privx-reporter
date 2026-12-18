@@ -112,7 +112,7 @@ Use this group to backfill historical data from the PrivX API into the local dat
 
 ## Backfill historical data
 
-Backfill audit events and/or connections for a specific time range. This is useful for:
+Backfill audit events, connections and/or logins for a specific time range. This is useful for:
 - Populating the database with historical data on initial setup
 - Recovering data after downtime
 - Filling gaps in the synced data
@@ -122,13 +122,14 @@ admin sync backfill --days 30
 admin sync backfill --from 2026-01-01
 admin sync backfill --days 7 --source audit
 admin sync backfill --from 2026-03-15 --source connection --batch-size 500
+admin sync backfill --days 31 --source login
 ```
 
 ### Options
 
 - `--days <n>` - Number of days to look back from today
 - `--from <YYYY-MM-DD>` - Start date for backfill (syncs from this date until today)
-- `--source <audit|connection|all>` - Which data source to backfill (default: all)
+- `--source <audit|connection|login|all>` - Which data source to backfill (default: all). `all` means every source in `SYNC_SOURCES` that supports backfill; `trends` and `concurrent` are skipped
 - `--batch-size <n>` - Number of records to fetch per API call (default is resolved from `SYNC_BATCH_SIZE`)
 
 **Note:** Either `--days` or `--from` must be provided, but not both.
@@ -142,9 +143,14 @@ Backfill operations are idempotent and safe to run on non-empty tables:
 
 This means you can re-run backfill for overlapping time ranges without creating duplicates.
 
+Logins are stored as counts in `login_summary`, so they work differently:
+- 2-hour buckets without a row are filled completely. The start is moved back to the beginning of its bucket.
+- Existing rows only get logins newer than their `last_synced`, so no login is counted twice. A login that PrivX delivered late, with an older timestamp, is not added.
+- The range is limited to 31 days, which is the retention of `login_summary`.
+
 ### Backfill vs sync server
 
-Both use the same sync engine (adaptive time windows + API pagination), but they choose time range differently.
+For audit events and connections, both use the same sync engine (adaptive time windows + API pagination), but they choose time range differently.
 
 - **Backfill (`admin sync backfill`)**
   - Operator supplies explicit range using `--days` or `--from`.
@@ -190,3 +196,4 @@ admin event disable --code 802
 
 - Returns an error if the code is not found in the admin table.
 - Fixed events cannot be enabled or disabled — they are always sync targets.
+- For the events used by the Sync Overview dashboard, see the [UI guide](UI_ADMIN_GUIDE.md#sync-overview-dashboard).

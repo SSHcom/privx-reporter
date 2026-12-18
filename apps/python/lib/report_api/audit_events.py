@@ -19,6 +19,7 @@ def get_audit_events(
     limit: int | None = None,
     offset: int = 0,
     propagate_errors: bool = False,
+    keywords: str | None = None,
 ) -> dict[Any, Any]:
     """
     Get audit events from PrivX API.
@@ -31,6 +32,7 @@ def get_audit_events(
         sort_key: Sort key (default: "created")
         limit: Maximum number of items to return (default: None = 100 for all)
         offset: Offset for pagination (default: 0)
+        keywords: Optional text search filter
 
     Returns:
         dict: Dict audit events.
@@ -40,6 +42,8 @@ def get_audit_events(
         "end_time": end_time,
         "sort_key": sort_key,
     }
+    if keywords is not None:
+        params["keywords"] = keywords
 
     try:
         if limit is None:

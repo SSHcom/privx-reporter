@@ -40,7 +40,7 @@ def use_database(name: str) -> Database:
         logger.info(f"Client SSL mode: {ssl_mode}")
 
         db_url = (
-            f"postgresql://{config['user']}:{config['password']}"
+            f"postgresql+psycopg2://{config['user']}:{config['password']}"
             f"@{config['host']}:{config['port']}/{config['name']}{ssl_args}"
         )
 

@@ -10,6 +10,7 @@ from ui.services.session import keys
 from ui.views.dashboard import (
     overview,
     performance_activity,
+    sync_overview,
     system_health_compliance,
 )
 
@@ -19,6 +20,10 @@ _VIEWS = {
     "overview": {
         "label": "Overview",
         "renderer": overview.render,
+    },
+    "sync_overview": {
+        "label": "Sync Overview",
+        "renderer": sync_overview.render,
     },
     "performance_activity": {
         "label": "Performance & Activity",

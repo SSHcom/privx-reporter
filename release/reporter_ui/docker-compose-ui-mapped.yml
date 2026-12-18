@@ -13,6 +13,9 @@ services:
       REPORT_API_BATCH_SIZE: ${REPORT_API_BATCH_SIZE:-500}
       REPORT_OUT_DIR: /root/reports
 
+      # Tells the Sync Overview dashboard which data is synced. Use the same value as the sync server.
+      SYNC_SOURCES: ${SYNC_SOURCES}
+
       SSL_CERT: /opt/reporter/certs/fullchain.pem
       SSL_KEY: /opt/reporter/certs/privatekey.pem
       
