@@ -2,7 +2,9 @@
 
 ## Upgrade notes
 
-The steps below are optional. They are needed only for the new _Sync Overview_ dashboard.
+Upgrade the installation as described in the [standalone](../operations/install/STANDALONE.md#upgrading) or [distributed](../operations/install/DISTRIBUTED.md#upgrading) installation guide.
+
+The steps below are then optional. They are needed only for the new _Sync Overview_ dashboard.
 
 - **Logins sync**: add `login` to `SYNC_SOURCES` and restart the sync server. Existing installations keep their current `SYNC_SOURCES`, so logins are not synced until you do this.
   - `ENV_SOURCE=db`: change _Sync sources_ on the _App Configuration_ page
@@ -23,6 +25,8 @@ The new `login_summary` table is created automatically when the sync server or U
 - **New** _Sync Overview_ dashboard view
   - Shows logins, connections, file transfers, password rotation, disk usage and critical alerts from synced data
   - Shows instance health and license status directly from the PrivX API
+
+- Fixed: connections that were open when synced stayed `CONNECTED`, without end time and duration. The `connection` sync now updates them when they end, including those stored before the upgrade
 
 - **New** `login` sync source
   - Stores login counts per user instead of every login event, and keeps them for 31 days

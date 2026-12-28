@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from .connection_status import update_connection_status
 from .time_series.manager import SyncManager
 from .time_series.sources import AuditEventSync, ConnectionSync
 from .trend import TrendSyncSummary, run_trend_sync
@@ -41,7 +42,8 @@ def sync_connections(
     max_records_per_window: int,
     window_size_down_minutes: int,
 ) -> int:
-    return _connection_manager.sync(
+    """Sync new connections, then update stored ones that have ended. Returns the number of new ones."""
+    inserted = _connection_manager.sync(
         api,
         range_minutes,
         batch_size,
@@ -50,6 +52,8 @@ def sync_connections(
         max_records_per_window=max_records_per_window,
         window_size_down_minutes=window_size_down_minutes,
     )
+    update_connection_status(api, batch_size)
+    return inserted
 
 
 def backfill_audit_events(

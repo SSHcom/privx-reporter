@@ -27,15 +27,15 @@ Python application code lives under `apps/python/`. Root `bin/*` are thin forwar
  │   │   ├── utils/               # Various utils/helpers
  │   │   ├── _report/             # Reporter CLI entry point and routing
  │   │   ├── _admin/              # Administration CLI entry point and routing
-│   │   ├── _backup/             # Backup CLI (+ run)
-│   ├── create_env/              # create-env helper (+ run)
-│   ├── reports/                 # Report implementations (+ run)
-│   │   └── config.toml          # Combined CLI configuration (generated)
-│   ├── administration/          # Administration modules (+ run)
-│   │   └── config.toml          # Combined CLI configuration (generated)
-│   ├── sync_server/             # Sync server (+ run)
-│   ├── backup_server/           # Backup daemon
-│   └── ui/                      # Streamlit UI (+ run)
+ │   │   ├── _backup/             # Backup CLI (+ run)
+ │   ├── create_env/              # create-env helper (+ run)
+ │   ├── reports/                 # Report implementations (+ run)
+ │   │   └── config.toml          # Combined CLI configuration (generated)
+ │   ├── administration/          # Administration modules (+ run)
+ │   │   └── config.toml          # Combined CLI configuration (generated)
+ │   ├── sync_server/             # Sync server (+ run)
+ │   ├── backup_server/           # Backup daemon
+ │   └── ui/                      # Streamlit UI (+ run)
  │
  ├── bin/                         # Stable dev/CI wrappers (forwarders only)
  ├── tests/python/                # Mirrors apps/python layout (lib, reports, ui, …)

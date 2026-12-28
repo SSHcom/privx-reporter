@@ -59,7 +59,9 @@ Connection sync:
 - Uses `connected` timestamp for ordering/filtering.
 - Requires both `id` and `connected` to build `record_id`; invalid rows are skipped.
 - Does not use `created` for `record_id` because `created` reflects when the record was stored, which can differ from the actual connection event time (`connected`); using `connected` keeps idempotency keys aligned with the sync timestamp source.
-- Rows are written once and never updated. A connection that is open when it is synced keeps status `CONNECTED`, without end time and duration, also after it has ended. Do not rely on these fields in the synced data.
+- A connection that is open when it is synced is stored with status `CONNECTED`. At the end of each connection sync run, the stored connections that have ended since are updated with the current data from PrivX (status, end time, duration, byte counts).
+- At most 200 connections are updated per run. After an upgrade, older rows are therefore corrected over several runs.
+- A connection that PrivX no longer has stays `CONNECTED` until retention removes it.
 
 Logins sync (`login` in `SYNC_SOURCES`):
 - Counts logins (audit event `100`) into `login_summary` instead of storing the raw events. It does not depend on the `audit` source or on event `100` being enabled. Leave event `100` disabled unless you need the raw events: enabling it also stores every login in `audit_event`.
