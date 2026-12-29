@@ -3,6 +3,7 @@
 Displays concurrent session and connection stats from the concurrent_stats
 TimescaleDB table (populated every minute by the sync server).
 Uses time_bucket aggregation for larger windows to keep charts readable.
+Connection outcomes, top target hosts and top users come from synced audit events and connections.
 """
 
 from __future__ import annotations
@@ -13,22 +14,28 @@ import streamlit as st
 from sqlalchemy import text
 
 from lib.clients.postgresql import use_database
+from ui.components.widgets.connection_outcomes import data as connection_outcomes_data
+from ui.components.widgets.connection_outcomes import widget as connection_outcomes_widget
+from ui.components.widgets.top_target_hosts import widget as top_target_hosts_widget
+from ui.components.widgets.top_users import widget as top_users_widget
 from ui.views.dashboard import (
     get_refresh_cooldown_state,
     mark_refresh,
+    render_connection_widget,
     render_data_age_caption,
+    render_event_widget,
     render_refresh_warning,
     set_refresh_warning_state,
     should_bounce_refresh,
 )
 
-# Window options: label -> (minutes, bucket_interval for TimescaleDB)
+# Window options: label -> (minutes, bucket_interval for TimescaleDB, window label of the synced data widgets)
 _WINDOW_OPTIONS = {
-    "Last 1 hour": (60, "1 minute"),
-    "Last 6 hours": (360, "5 minutes"),
-    "Last 24 hours": (1440, "15 minutes"),
-    "Last 7 days": (10080, "1 hour"),
-    "Last 30 days": (43200, "4 hours"),
+    "Last 1 hour": (60, "1 minute", "1 hour"),
+    "Last 6 hours": (360, "5 minutes", "6 hours"),
+    "Last 24 hours": (1440, "15 minutes", "24 hours"),
+    "Last 7 days": (10080, "1 hour", "1 week"),
+    "Last 30 days": (43200, "4 hours", "1 month"),
 }
 
 _NUMERIC_COLS = [
@@ -151,12 +158,14 @@ def _render_timeline_chart(
         y=alt.Y(
             "count:Q",
             title=None,
+            stack=False,
             axis=alt.Axis(tickMinStep=1, grid=True, gridDash=[2, 2]),
         ),
         color=alt.Color(
             "metric:N",
             title=None,
-            legend=alt.Legend(orient="top"),
+            # Without this, the legend symbols inherit the faint opacity of the area.
+            legend=alt.Legend(orient="top", symbolOpacity=1),
         ),
         tooltip=[
             alt.Tooltip("timestamp:T", title="Time", format="%Y-%m-%d %H:%M"),
@@ -169,11 +178,28 @@ def _render_timeline_chart(
     st.altair_chart(chart, width="stretch")
 
 
+def _render_connection_outcomes(window: str) -> None:
+    render_event_widget(
+        "Connections – Authenticated, failed and closed",
+        connection_outcomes_data.EVENT_CODES,
+        window,
+        connection_outcomes_widget.render,
+    )
+
+
+def _render_top_tables(window: str) -> None:
+    hosts_column, users_column = st.columns(2)
+    with hosts_column:
+        render_connection_widget("Top target hosts", window, top_target_hosts_widget.render)
+    with users_column:
+        render_connection_widget("Top users", window, top_users_widget.render)
+
+
 def render() -> None:
     """Render the Performance and activity dashboard view."""
     cooldown_key = "dashboard_performance_activity_refresh_last_click"
 
-    col_refresh, col_window = st.columns([1, 3])
+    col_refresh, col_window = st.columns([1, 3], vertical_alignment="bottom")
     with col_refresh:
         refresh_clicked = st.button("Refresh", key="dashboard_performance_activity_refresh")
     with col_window:
@@ -198,12 +224,14 @@ def render() -> None:
 
     render_refresh_warning(cooldown_key, cooldown_seconds=10)
 
-    minutes, bucket = _WINDOW_OPTIONS[window_label]
+    minutes, bucket, synced_window = _WINDOW_OPTIONS[window_label]
 
     try:
         df = _fetch_concurrent_stats(minutes, bucket)
     except Exception as exc:
         st.error(f"Failed to load concurrent stats: {exc}")
+        _render_connection_outcomes(synced_window)
+        _render_top_tables(synced_window)
         return
 
     if df.empty:
@@ -212,9 +240,12 @@ def render() -> None:
             "Make sure 'concurrent' is in SYNC_SOURCES and the sync server is running."
         )
         render_data_age_caption(None)
+        _render_connection_outcomes(synced_window)
+        _render_top_tables(synced_window)
         return
 
     # KPI cards — latest values
+    st.subheader("Active connections")
     _render_kpi_row(df)
 
     # Summary — average concurrent counts over the selected window
@@ -234,6 +265,8 @@ def render() -> None:
         with col:
             avg_val = df[key].mean() if key in df.columns else 0
             st.metric(label, f"{avg_val:.1f}")
+
+    _render_connection_outcomes(synced_window)
 
     # Sessions & Total Connections
     st.subheader("Sessions & Connections")
@@ -272,6 +305,8 @@ def render() -> None:
         _render_timeline_chart(df, active_modes, "Connection Modes", minutes)
     else:
         st.info("No connection mode data in this window.")
+
+    _render_top_tables(synced_window)
 
     render_data_age_caption(None)
 

@@ -177,7 +177,7 @@ Use [`release/reporter_ui/docker-compose-ui-mapped.yml`](../../../release/report
 docker compose -f docker-compose-ui-mapped.yml up -d
 ```
 
-Set `SYNC_SOURCES` on the UI host to the same value as for the Sync Server. `create_env` does not ask for it in a distributed installation. Without it, most of the [Sync Overview dashboard](../UI_ADMIN_GUIDE.md#sync-overview-dashboard) shows "Not available".
+Set `SYNC_SOURCES` on the UI host to the same value as for the Sync Server. `create_env` does not ask for it in a distributed installation. Without it, most of the [dashboard](../UI_ADMIN_GUIDE.md#dashboard) shows "Not available".
 
 ### Set UI super-admin password
 

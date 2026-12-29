@@ -8,9 +8,9 @@ from ui.services.permissions import is_admin
 from ui.services.privx_status import get_privx_connection_error
 from ui.services.session import keys
 from ui.views.dashboard import (
+    configuration_summary,
     overview,
     performance_activity,
-    sync_overview,
     system_health_compliance,
 )
 
@@ -21,9 +21,9 @@ _VIEWS = {
         "label": "Overview",
         "renderer": overview.render,
     },
-    "sync_overview": {
-        "label": "Sync Overview",
-        "renderer": sync_overview.render,
+    "configuration_summary": {
+        "label": "Configuration Summary",
+        "renderer": configuration_summary.render,
     },
     "performance_activity": {
         "label": "Performance & Activity",

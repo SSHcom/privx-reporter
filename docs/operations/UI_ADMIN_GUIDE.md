@@ -114,7 +114,7 @@ Important behavior:
 
 The **Administration** section appears in the sidebar only for users in the admin group.
 
-- **Dashboard**: PrivX status and usage. See [Sync Overview Dashboard](#sync-overview-dashboard) for the view that is based on synced data.
+- **Dashboard**: PrivX status and usage. See [Dashboard](#dashboard) for the views and the data they need.
 - **Users**: create users and open user profiles for updates.
 - **User Groups**: control report access and access-group filters per group.
 - **Report Groups**: create alternate report view groupings for sidebar navigation.
@@ -129,24 +129,32 @@ When `ENV_SOURCE=db`, app settings are managed in **Admin -> App Config** by the
 - Backup directory (`BACKUP_DIR`) remains environment-based in `.env`.
 - **Event sync selection**, at the bottom of the page, controls which audit events are synced.
 
-## Sync Overview Dashboard
+## Dashboard
 
-Open **Admin -> Dashboard** and select **Sync Overview**. Most widgets read data that the sync server has stored in the data database. Instance health and License read the current state from the PrivX API.
+Open **Admin -> Dashboard** and select a view:
+
+- **Overview**: instance health, logins, connections by type, latest file transfers and password rotation failures, critical alerts, disk usage and license.
+- **Configuration Summary**: number of configured entities, and directory sources.
+- **Performance & Activity**: concurrent sessions and connections, connection outcomes, top target hosts and top users.
+- **Certificate Status**: certificates by status, and those that expire soon or have expired recently.
+
+Most widgets in **Overview** and **Performance & Activity** read data that the sync server has stored in the data database. Instance health and License read the current state from the PrivX API.
 
 ### What each widget needs
 
-| Widget | Needs |
-| ------ | ----- |
-| Instance health | Live PrivX API |
-| Logins, unique people and API clients | `login` in `SYNC_SOURCES` |
-| Connections by type (with SSH / RDP / WEB totals), Connection mode, Top target hosts, Top users | `connection` in `SYNC_SOURCES` |
-| API and database sessions | Events `2000`, `2306` |
-| Authenticated, failed and closed | Events `301`, `303`, `304`, `900` |
-| File transfers | Events `320`, `321`, `322`, `323`, `342`, `343` |
-| Password rotation | Events `1706`, `1707` |
-| Disk used on PrivX servers | Event `1301` |
-| License | Live PrivX API, with the `licenses-manage` permission |
-| Critical alerts | Events `0`, `1`, `99`, `325`, `335`, `338`, `405`, `930`, `932`, `1001`, `1002`, `1003`, `1006`, `1301`, `1608`, `1706`, `2003`, `2308`, `2311` |
+| View | Widget | Needs |
+| ---- | ------ | ----- |
+| Overview | Instance health | Live PrivX API |
+| Overview | Logins, unique people and API clients | `login` in `SYNC_SOURCES` |
+| Overview | Connections by type (with SSH / RDP / WEB totals) | `connection` in `SYNC_SOURCES` |
+| Overview | Top 10 file transfer trail | Events `320`, `321`, `322`, `323`, `342`, `343` |
+| Overview | Top 10 password rotation failed trail | Event `1706` |
+| Overview | Critical alerts | Events `0`, `1`, `99`, `325`, `335`, `338`, `405`, `930`, `932`, `1001`, `1002`, `1003`, `1006`, `1301`, `1608`, `1706`, `2003`, `2308`, `2311` |
+| Overview | Disk used on PrivX servers | Event `1301` |
+| Overview | License | Live PrivX API, with the `licenses-manage` permission |
+| Performance & Activity | Concurrent sessions and connections (current, average and charts) | `concurrent` in `SYNC_SOURCES` |
+| Performance & Activity | Connections – Authenticated, failed and closed | Events `301`, `303`, `304`, `900` |
+| Performance & Activity | Top target hosts, Top users | `connection` in `SYNC_SOURCES` |
 
 Widgets that need events also need `audit` in `SYNC_SOURCES`. For the PrivX API permissions, see [PrivX permissions](PRIVX_PERMISSIONS.md).
 
@@ -154,7 +162,7 @@ Widgets that need events also need `audit` in `SYNC_SOURCES`. For the PrivX API 
 
 Of the events above, only `304`, `930` and `1706` are synced by default. Enable the others if you want the widgets that use them:
 
-- **`ENV_SOURCE=db`**: in **Admin -> App Config**, open **Event sync selection**. Choose **Show: Sync Overview** and click **Enable all shown**, then do the same for **Show: Sync Overview – Alerts**.
+- **`ENV_SOURCE=db`**: in **Admin -> App Config**, open **Event sync selection**. Choose **Show: Dashboard** and click **Enable all shown**, then do the same for **Show: Dashboard – Alerts**.
 - **`ENV_SOURCE=env`**: run `admin event enable --code <code>` for each event. See the [CLI administration guide](CLI_ADMIN_GUIDE.md#enable-or-disable-an-event-code).
 
 Every occurrence of an enabled event is stored as a record, so enable only what you use. Newly enabled events are collected from then on. To add older ones, run `admin sync backfill --source audit`.
@@ -169,12 +177,12 @@ The UI reads `SYNC_SOURCES` to decide which widgets have data. Without it, all w
 
 ### Reading the dashboard
 
-- **Window** (1 hour to 1 month) applies to all widgets except Instance health, Disk used and License. Times are in UTC.
+- **Window** in **Overview** (1 hour to 1 month) applies to all widgets except Instance health, Disk used and License. Times are in UTC.
 - A window only covers data that is still stored. With the example retention of 15 days for connections and audit events, **1 month** shows at most 15 days for them. Logins are kept for 31 days.
 - **"Not available"** means that the source or the listed event codes are not synced. It does not mean that nothing happened.
 - **Critical alerts** is shown as soon as one of its codes is synced, and lists the codes that are missing. It shows at most 200 rows.
 - **Disk used** shows the latest reading from the last 3 hours. PrivX only reports paths above its own alert level, so an empty widget does not prove that there is enough free space.
-- **Password rotation** counts events, not distinct accounts or hosts. One unreachable host can cause many failures.
+- **File transfer trail** and **Password rotation failed trail** show the 10 latest events in the window. One unreachable host can cause many rotation failures and fill the list.
 
 Instance health shows one row per PrivX server, Carrier, Extender and web proxy:
 
@@ -286,7 +294,7 @@ Check:
 - User logged out and back in after group changes.
 - Profile is not being viewed with stale session credentials.
 
-### Sync Overview Widgets Show "Not available"
+### Dashboard Widgets Show "Not available"
 
 Check:
 

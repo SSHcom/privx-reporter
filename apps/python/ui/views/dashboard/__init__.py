@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING
 
 import streamlit as st
 
+from ui.services import sync_availability
+
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
 
 def get_refresh_cooldown_state(state_key: str, cooldown_seconds: int) -> tuple[bool, int]:
@@ -148,6 +150,23 @@ def render_widget_rows(widgets: list[Callable[[], None]], max_per_row: int = 2) 
             with column:
                 with st.container(border=True):
                     widget()
+
+
+def render_connection_widget(title: str | None, window: str, widget_render: Callable[[str], None]) -> None:
+    """Render a widget based on synced connections, or a placeholder when they are not synced."""
+    if sync_availability.connections_synced():
+        widget_render(window)
+    else:
+        sync_availability.connections_placeholder(title)
+
+
+def render_event_widget(title: str, codes: Iterable[int], window: str, widget_render: Callable[[str], None]) -> None:
+    """Render a widget based on synced audit events, or a placeholder when any of its codes is not synced."""
+    missing_codes = sync_availability.missing_event_codes(codes)
+    if missing_codes:
+        sync_availability.events_placeholder(title, missing_codes)
+    else:
+        widget_render(window)
 
 
 def render_realtime_widget(
