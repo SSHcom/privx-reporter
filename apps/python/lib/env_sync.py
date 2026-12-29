@@ -13,6 +13,7 @@ AUDIT_EVENT_SOURCE = "audit"
 CONNECTION_SOURCE = "connection"
 TREND_SOURCE = "trends"
 CONCURRENT_SOURCE = "concurrent"
+LOGIN_SOURCE = "login"
 
 # Source configurations
 SYNC_AUDIT = "SYNC_AUDIT"

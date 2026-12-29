@@ -6,11 +6,13 @@ from typing import Any
 from lib.clients.privx import get_privx_client
 from lib.database import init_databases
 from lib.database.sync import backfill_audit_events, backfill_connections
+from lib.database.sync.login_summary import backfill_login_summary
 from lib.database.sync.time_series.helpers import calculate_backfill_range
 from lib.env_sync import SyncConfig
 
 logger = logging.getLogger(__name__)
-VALID_SOURCES = {"audit", "connection", "all"}
+BACKFILL_SOURCES = ("audit", "connection", "login")
+VALID_SOURCES = {*BACKFILL_SOURCES, "all"}
 
 
 def _parse_date(date_str: str) -> datetime:
@@ -87,11 +89,16 @@ def handle_backfill(args: argparse.Namespace, config: dict[str, Any]) -> dict[st
         return {"error_message": f"Failed to connect to PrivX API: {e}", "info_message": None}
 
     if source == "all":
-        selected_sources = list(sync_config.sources)
+        selected_sources = [name for name in sync_config.sources if name in BACKFILL_SOURCES]
+        if not selected_sources:
+            return {
+                "error_message": f"SYNC_SOURCES has no source to backfill. Supported: {', '.join(BACKFILL_SOURCES)}",
+                "info_message": None,
+            }
     else:
         selected_sources = [source]
 
-    total_by_source = {"audit": 0, "connection": 0}
+    total_by_source = {"audit": 0, "connection": 0, "login": 0}
 
     try:
         for selected_source in selected_sources:
@@ -115,8 +122,8 @@ def handle_backfill(args: argparse.Namespace, config: dict[str, Any]) -> dict[st
                     max_records_per_window=sync_config.max_records_per_window,
                     window_size_down_minutes=sync_config.window_size_down_minutes,
                 )
-            else:
-                raise ValueError(f"Unsupported sync source configured: {selected_source}")
+            elif selected_source == "login":
+                total_by_source["login"] = backfill_login_summary(api, start_time, end_time, batch_size)
 
     except Exception as e:
         logger.error(f"Backfill failed: {e}", exc_info=True)
@@ -127,6 +134,8 @@ def handle_backfill(args: argparse.Namespace, config: dict[str, Any]) -> dict[st
         summary_parts.append(f"{total_by_source['audit']} audit events")
     if "connection" in selected_sources:
         summary_parts.append(f"{total_by_source['connection']} connections")
+    if "login" in selected_sources:
+        summary_parts.append(f"{total_by_source['login']} logins")
 
     summary = f"Backfill complete. Inserted: {', '.join(summary_parts)}."
     return {"error_message": None, "info_message": summary}

@@ -6,6 +6,7 @@ In this repository, current examples are:
 
 - `trends` (`apps/python/lib/database/sync/trend.py`)
 - `concurrent` (`apps/python/lib/database/sync/concurrent.py`)
+- `login` (`apps/python/lib/database/sync/login_summary.py`)
 
 `concurrent` is the source name for **concurrent usage statistics** (active sessions and active connections). It is a data category, not a sync algorithm type.
 
@@ -29,6 +30,10 @@ Typical indicators:
   - fill missing past-day placeholders
   - insert today's row if missing
   - daily scheduling at configured UTC hour
+- `login` pattern (events summarized into counts):
+  - fetch logins page by page, one 2-hour bucket at a time
+  - merge the counts into the bucket's row and advance `last_synced` in the same transaction, so no login is counted twice
+  - stop at the first bucket that fails, so the next run continues from there
 
 ## Step-by-step: add a new non-time-series source
 
@@ -67,6 +72,7 @@ if source not in (
     AUDIT_EVENT_SOURCE,
     CONNECTION_SOURCE,
     CONCURRENT_SOURCE,
+    LOGIN_SOURCE,
 ):
     raise ValueError(f"Unsupported sync source configured: {source}")
 ```

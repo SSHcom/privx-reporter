@@ -73,8 +73,11 @@ Run `task test-database` after changes to:
 
 - `apps/python/administration/migration/_files`
 - `apps/python/lib/database/models/`
+- Dashboard widget queries in `apps/python/ui/components/widgets/`
 
 Reference: `tests/python/lib/database/models/test_schema_parity.py` (marker: `database`).
+
+`task test-database` also runs the dashboard widget query tests in `tests/python/ui/components/`. They use the same test container. When you add database tests in another location, add the path to `PYTHON_TEST_DATABASE` in `Taskfile.yml`.
 
 ## Recommended verification flow for code changes
 

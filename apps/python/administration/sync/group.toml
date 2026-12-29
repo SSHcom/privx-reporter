@@ -4,6 +4,6 @@ description = """\
 Data sync operations
 
 Subcommands:
-  backfill  Backfill audit events and connections from PrivX
+  backfill  Backfill audit events, connections and logins from PrivX
   trend     Backfill system trend from local sync DB
 """

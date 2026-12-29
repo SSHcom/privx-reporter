@@ -26,6 +26,9 @@ If one source sync fails during a loop iteration, the server logs the error and 
 - `concurrent`:
   - source name for concurrent usage stats (active sessions/connections)
   - dedicated background thread, fixed 60-second interval
+- `login`:
+  - uses the interval and initial range from `SYNC_AUDIT`
+  - calls `apps/python/lib/database/sync/login_summary.py` directly
 
 ## Configuration touch points
 

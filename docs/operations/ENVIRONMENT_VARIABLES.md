@@ -57,7 +57,7 @@ The sync server uses database variables and PrivX API variables, plus sync-speci
 
 | Variable                        | Example                              | Purpose                                                                |
 | ------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
-| `SYNC_SOURCES`                  | `trends,concurrent,connection,audit` | Comma-separated list of sources to sync (processed in listed order)    |
+| `SYNC_SOURCES`                  | `trends,concurrent,connection,audit,login` | Comma-separated list of sources to sync (processed in listed order)    |
 | `SYNC_BATCH_SIZE`               | `1000`                               | Number of records fetched per API call during sync                     |
 | `SYNC_WINDOW_SIZES_MINUTES`     | `3,4,5,6,7,8,9,10,11,12,13,14,15`    | Allowed adaptive time-window sizes (minutes) used by the sync strategy |
 | `SYNC_WINDOW_SIZE_DOWN_MINUTES` | `2`                                  | Downward shrink step (minutes), mapped onto configured window sizes    |
@@ -77,6 +77,10 @@ Each source uses `interval_minutes,range_minutes,retention_days`:
 | ----------------- | -------- | --------------------------------------------------- |
 | `SYNC_CONNECTION` | `5,7,15` | Connection sync config (`interval,range,retention`) |
 | `SYNC_AUDIT`      | `5,7,15` | Audit sync config (`interval,range,retention`)      |
+
+The `login` source has no variable of its own. It uses the interval and range from `SYNC_AUDIT`, and its retention is fixed at 31 days.
+
+The UI also reads `SYNC_SOURCES`, to decide which Sync Overview widgets have data. In a distributed installation, set it on the UI host as well. See [`SYNC_SOURCES` in the UI container](UI_ADMIN_GUIDE.md#sync_sources-in-the-ui-container).
 
 ## Reporter Variables
 
@@ -117,6 +121,7 @@ When `ENV_SOURCE=db`, backup starts effectively disabled until `BACKUP_CONFIG` i
 ## PrivX API Variables
 
 PrivX API variables configure connection and authentication for reporter and sync components.
+For the permissions that the API client needs, see [PrivX permissions](PRIVX_PERMISSIONS.md).
 
 ### Connection
 

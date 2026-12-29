@@ -36,6 +36,8 @@ In a distributed deployment the databases are provisioned externally and the Syn
                     +-----------------------------+
 ```
 
+**Upgrading an existing installation?** See [Upgrading](#upgrading).
+
 ## Databases
 
 PrivX Reporter uses two PostgreSQL databases:
@@ -46,6 +48,8 @@ PrivX Reporter uses two PostgreSQL databases:
 They can run as separate instances or share a single combined instance. When sharing, TimescaleDB must be enabled on that instance. Both databases must be provisioned and reachable before installing any component. Have their connection details ready (host, port, database name, user, password, SSL mode). On a first-time installation the databases should be empty.
 
 Database migrations are applied automatically when the Sync Server or UI starts. They can also be run explicitly from a CLI host with `admin migration up`.
+
+The PrivX API client used by all components needs a role with the permissions listed in [PrivX permissions](../PRIVX_PERMISSIONS.md).
 
 ## Supported platforms
 
@@ -173,6 +177,8 @@ Use [`release/reporter_ui/docker-compose-ui-mapped.yml`](../../../release/report
 docker compose -f docker-compose-ui-mapped.yml up -d
 ```
 
+Set `SYNC_SOURCES` on the UI host to the same value as for the Sync Server. `create_env` does not ask for it in a distributed installation. Without it, most of the [Sync Overview dashboard](../UI_ADMIN_GUIDE.md#sync-overview-dashboard) shows "Not available".
+
 ### Set UI super-admin password
 
 On first install the UI bootstrap creates an `admin` user with a random password hash that is not stored anywhere. Before the first login, log in to the **UI host** (SSH or equivalent) and run:
@@ -203,3 +209,17 @@ Use the standalone compose files and [Environment Variables](../ENVIRONMENT_VARI
 | UI          | `privxsshcom/privx-reporter-ui:latest`   | [`docker-compose-ui.yml`](../../../release/reporter_ui/docker-compose-ui.yml)       |
 
 The Sync Server does not expose any ports. The UI exposes port `8501`. If report files must persist or be accessible outside the container, attach a persistent volume to the container path set by `REPORT_OUT_DIR` (the compose files use `/root/reports`).
+
+## Upgrading
+
+Read the [release notes](../../release-notes/) of the new version first, and upgrade all components to the same version.
+
+1. Back up both databases, and the `.env` and compose files of all hosts.
+2. **CLI host**: pull `privxsshcom/privx-reporter-cli:latest`, run the [installer](#install) again with `INSTALL_TYPE=distributed`, then run `post_install --secure`.
+3. **Sync Server and UI hosts**: replace the compose file with the one from the new release, add your own changes to it, and set any new variables. Then:
+
+   ```sh
+   docker compose -f <compose file> pull
+   docker compose -f <compose file> up -d
+   ```
+

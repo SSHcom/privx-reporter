@@ -22,7 +22,7 @@ The sync server has two distinct source families:
 - **Time-series sources** (`audit`, `connection`)
   - Use shared `SyncManager` orchestration.
   - Use adaptive time windows and offset paging for high-volume data.
-- **Other sources** (`trends`, `concurrent`)
+- **Other sources** (`trends`, `concurrent`, `login`)
   - Use standalone sync modules.
   - Use custom scheduling and data-shape logic.
 
@@ -52,6 +52,7 @@ flowchart TD
 - `apps/python/lib/database/sync/time_series/`: time-series sync abstractions (`SyncManager`, protocol, windowing, sources).
 - `apps/python/lib/database/sync/trend.py`: daily trend sync path.
 - `apps/python/lib/database/sync/concurrent.py`: periodic concurrent stats sync path.
+- `apps/python/lib/database/sync/login_summary.py`: logins sync path (counts per user, not raw events).
 
 ## Links
 

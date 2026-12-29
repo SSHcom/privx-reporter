@@ -95,7 +95,7 @@ Default values in `.env-example` are usually fine for development.
   - Mainly useful if the server has been down for a longer time and you don't want to sync everything from that period.
 - `SYNC_CONNECTION`: Connection sync behavior as `<interval>,<initial sync range>,<retention days>`.
   - The initial sync range applies only on first run. After that, the latest sync timestamp defines the opening time.
-- `SYNC_AUDIT`: Audit event sync behavior (same as for `SYNC_CONNECTION`).
+- `SYNC_AUDIT`: Audit event sync behavior (same as for `SYNC_CONNECTION`). The `login` source uses the same interval and initial range.
 
 ## 5) Verify that reports can be generated
 

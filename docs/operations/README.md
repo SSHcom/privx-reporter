@@ -8,11 +8,12 @@ This directory contains operational guides for running and administering PrivX R
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Installation](install/README.md)                 | Instructions for single host or distributed installation                                                                                       |
 | [OIDC UI Authentication](OIDC_UI_AUTH_GUIDE.md)   | OIDC UI authentication operations: provider setup, required variables, user mapping, session behavior, and troubleshooting                     |
-| [UI Administration](UI_ADMIN_GUIDE.md)            | UI operations: login/session behavior, user and group administration, report group views, host filtering by access groups, and troubleshooting |
+| [UI Administration](UI_ADMIN_GUIDE.md)            | UI operations: login/session behavior, user and group administration, Sync Overview dashboard, report group views, host filtering by access groups, and troubleshooting |
 | [CLI Reporting](CLI_GUIDE.md)                     | Using the CLI `report` command for creating reports                                                                                            |
 | [CLI Administration](CLI_ADMIN_GUIDE.md)          | Using the CLI `admin` command for database migrations and audit event sync management                                                          |
-| [Sync Server](SYNC_SERVER_GUIDE.md)               | Sync server runtime behavior, ingestion flow, source-specific logic (audit/connection), idempotency/integrity model, and range clamp behavior  |
+| [Sync Server](SYNC_SERVER_GUIDE.md)               | Sync server runtime behavior, ingestion flow, source-specific logic (audit/connection/login), idempotency/integrity model, and range clamp behavior  |
 | [Environment Variables](ENVIRONMENT_VARIABLES.md) | Environment variable reference for database, sync server, reporter, UI, and PrivX API configuration                                            |
+| [PrivX Permissions](PRIVX_PERMISSIONS.md)         | PrivX role permissions needed by the Reporter API client, and the API calls that use them                                                      |
 
 ## Suggested Reading Paths
 

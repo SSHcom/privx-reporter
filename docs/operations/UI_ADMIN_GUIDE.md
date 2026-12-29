@@ -114,7 +114,7 @@ Important behavior:
 
 The **Administration** section appears in the sidebar only for users in the admin group.
 
-- **Dashboard**: available only to the `admin` account.
+- **Dashboard**: PrivX status and usage. See [Sync Overview Dashboard](#sync-overview-dashboard) for the view that is based on synced data.
 - **Users**: create users and open user profiles for updates.
 - **User Groups**: control report access and access-group filters per group.
 - **Report Groups**: create alternate report view groupings for sidebar navigation.
@@ -127,6 +127,64 @@ When `ENV_SOURCE=db`, app settings are managed in **Admin -> App Config** by the
 - Session timing and other app-level settings are also managed there.
 - Backup schedule (`BACKUP_CONFIG`) is managed there when `ENV_SOURCE=db`.
 - Backup directory (`BACKUP_DIR`) remains environment-based in `.env`.
+- **Event sync selection**, at the bottom of the page, controls which audit events are synced.
+
+## Sync Overview Dashboard
+
+Open **Admin -> Dashboard** and select **Sync Overview**. Most widgets read data that the sync server has stored in the data database. Instance health and License read the current state from the PrivX API.
+
+### What each widget needs
+
+| Widget | Needs |
+| ------ | ----- |
+| Instance health | Live PrivX API |
+| Logins, unique people and API clients | `login` in `SYNC_SOURCES` |
+| Connections by type (with SSH / RDP / WEB totals), Connection mode, Top target hosts, Top users | `connection` in `SYNC_SOURCES` |
+| API and database sessions | Events `2000`, `2306` |
+| Authenticated, failed and closed | Events `301`, `303`, `304`, `900` |
+| File transfers | Events `320`, `321`, `322`, `323`, `342`, `343` |
+| Password rotation | Events `1706`, `1707` |
+| Disk used on PrivX servers | Event `1301` |
+| License | Live PrivX API, with the `licenses-manage` permission |
+| Critical alerts | Events `0`, `1`, `99`, `325`, `335`, `338`, `405`, `930`, `932`, `1001`, `1002`, `1003`, `1006`, `1301`, `1608`, `1706`, `2003`, `2308`, `2311` |
+
+Widgets that need events also need `audit` in `SYNC_SOURCES`. For the PrivX API permissions, see [PrivX permissions](PRIVX_PERMISSIONS.md).
+
+### Enable the events
+
+Of the events above, only `304`, `930` and `1706` are synced by default. Enable the others if you want the widgets that use them:
+
+- **`ENV_SOURCE=db`**: in **Admin -> App Config**, open **Event sync selection**. Choose **Show: Sync Overview** and click **Enable all shown**, then do the same for **Show: Sync Overview – Alerts**.
+- **`ENV_SOURCE=env`**: run `admin event enable --code <code>` for each event. See the [CLI administration guide](CLI_ADMIN_GUIDE.md#enable-or-disable-an-event-code).
+
+Every occurrence of an enabled event is stored as a record, so enable only what you use. Newly enabled events are collected from then on. To add older ones, run `admin sync backfill --source audit`.
+
+### `SYNC_SOURCES` in the UI container
+
+The UI reads `SYNC_SOURCES` to decide which widgets have data. Without it, all widgets based on synced data show "Not available".
+
+- **`ENV_SOURCE=db`**: the UI reads the value from App Config.
+- **Standalone with `ENV_SOURCE=env`**: the compose file passes the value from `.env` to both the sync server and the UI.
+- **Distributed**: set `SYNC_SOURCES` in the environment of the UI host, to the same value as for the sync server.
+
+### Reading the dashboard
+
+- **Window** (1 hour to 1 month) applies to all widgets except Instance health, Disk used and License. Times are in UTC.
+- A window only covers data that is still stored. With the example retention of 15 days for connections and audit events, **1 month** shows at most 15 days for them. Logins are kept for 31 days.
+- **"Not available"** means that the source or the listed event codes are not synced. It does not mean that nothing happened.
+- **Critical alerts** is shown as soon as one of its codes is synced, and lists the codes that are missing. It shows at most 200 rows.
+- **Disk used** shows the latest reading from the last 3 hours. PrivX only reports paths above its own alert level, so an empty widget does not prove that there is enough free space.
+- **Password rotation** counts events, not distinct accounts or hosts. One unreachable host can cause many failures.
+
+Instance health shows one row per PrivX server, Carrier, Extender and web proxy:
+
+| Status | Meaning |
+| ------ | ------- |
+| Red    | A PrivX service is not running or has not reported for 10 minutes, or a disk is at least 95% used |
+| Yellow | A PrivX service started in the last 24 hours, a Carrier, Extender or web proxy is not running or has not reported for 10 minutes, or a disk is at least 80% used |
+| Green  | None of the above |
+
+PrivX servers do not report disk usage here. Use **Disk used on PrivX servers** for them.
 
 ## User Administration
 
@@ -227,6 +285,18 @@ Check:
 - User is assigned to admin user group.
 - User logged out and back in after group changes.
 - Profile is not being viewed with stale session credentials.
+
+### Sync Overview Widgets Show "Not available"
+
+Check:
+
+- The source named in the message is in `SYNC_SOURCES`, and the sync server was restarted after the change.
+- The listed event codes are enabled.
+- With environment-based configuration, the UI container also has `SYNC_SOURCES`. See [`SYNC_SOURCES` in the UI container](#sync_sources-in-the-ui-container).
+
+### Instance Health or License Shows 403
+
+The role of the Reporter API client is missing a permission. See [PrivX permissions](PRIVX_PERMISSIONS.md).
 
 ### Cannot Delete a User Group
 

@@ -8,7 +8,7 @@ Reporter consists of 4 components that can run on a single server or be distribu
 
 | Component          | Description                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------------------- |
-| **Data Database**  | TimescaleDB (PostgreSQL) — stores synced audit events, connections, trends, concurrent stats |
+| **Data Database**  | TimescaleDB (PostgreSQL) — stores synced audit events, connections, logins, trends, concurrent stats |
 | **Admin Database** | PostgreSQL — stores user accounts, report config, session data                               |
 | **Sync Server**    | Python process — syncs data from PrivX API to the data database                              |
 | **UI / CLI**       | Streamlit web app + CLI report tool                                                          |
@@ -74,6 +74,7 @@ Based on observed production data (6.4M connection rows = 34 GB including indexe
 | `audit_event`      | ~1.7 KB                     | Proportional to PrivX audit volume | Much smaller than connections.                                     |
 | `concurrent_stats` | ~0.5 KB                     | 1 row/minute = ~43K rows/month     | Minimal footprint (~20 MB/month)                                   |
 | `system_trend`     | ~0.5 KB                     | 1 row/day = ~90 rows max           | Negligible                                                         |
+| `login_summary`    | Depends on distinct users   | Max 12 rows/day, kept 31 days      | Worst case ~5 MB/day (100K distinct user logins per day)           |
 
 **Key observation:** The `connection` table's GIN index on the JSONB `data` column dominates storage. In a real deployment with 6.4M rows, data was 767 MB but total size (with indexes) was 34 GB.
 
