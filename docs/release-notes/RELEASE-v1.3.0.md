@@ -32,7 +32,7 @@
 
 ## Upgrade notes
 
-Upgrade the installation as described in the [standalone](../operations/install/STANDALONE.md#upgrading) or [distributed](../operations/install/DISTRIBUTED.md#upgrading) installation guide. The new `login_summary` table is created automatically when the sync server or UI starts.
+Upgrade the installation as described in the upgrade guide for [standalone](../operations/install/UPGRADE.md#standalone) or [distributed](../operations/install/UPGRADE.md#distributed) installations. The new `login_summary` table is created automatically when the sync server or UI starts.
 
 The steps below are optional. They are needed only for the new dashboard widgets. See [Dashboard](../operations/UI_ADMIN_GUIDE.md#dashboard) for details.
 

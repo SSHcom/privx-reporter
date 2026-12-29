@@ -1,6 +1,6 @@
 # Installation
 
-To upgrade an existing installation, see Upgrading in the [standalone](STANDALONE.md#upgrading) or [distributed](DISTRIBUTED.md#upgrading) guide.
+> To upgrade an existing installation, see [Upgrading](UPGRADE.md).
 
 PrivX Reporter supports two deployment models. Each guide is self-contained — pick the one that matches your environment and follow it end-to-end.
 

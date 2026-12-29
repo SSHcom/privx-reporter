@@ -7,6 +7,7 @@ This directory contains operational guides for running and administering PrivX R
 | Document                                          | Covers                                                                                                                                         |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Installation](install/README.md)                 | Instructions for single host or distributed installation                                                                                       |
+| [Upgrading](install/UPGRADE.md)                   | Upgrading a standalone or distributed installation, and going back to the previous version                                                     |
 | [OIDC UI Authentication](OIDC_UI_AUTH_GUIDE.md)   | OIDC UI authentication operations: provider setup, required variables, user mapping, session behavior, and troubleshooting                     |
 | [UI Administration](UI_ADMIN_GUIDE.md)            | UI operations: login/session behavior, user and group administration, dashboard, report group views, host filtering by access groups, and troubleshooting |
 | [CLI Reporting](CLI_GUIDE.md)                     | Using the CLI `report` command for creating reports                                                                                            |
@@ -20,6 +21,7 @@ This directory contains operational guides for running and administering PrivX R
 | Task or Issue                              | Reading Path                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Installation**                           | [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md) -> [`install/README.md`](install/README.md)                                                         |
+| **Upgrade**                                | [`release-notes/`](../release-notes/) -> [`install/UPGRADE.md`](install/UPGRADE.md)                                                                    |
 | **Operate reports via CLI**                | [`CLI_GUIDE.md`](CLI_GUIDE.md) -> [`ENVIRONMENT_VARIABLES.md`](ENVIRONMENT_VARIABLES.md)                                                               |
 | **Administer users and permissions in UI** | [`UI_ADMIN_GUIDE.md`](UI_ADMIN_GUIDE.md) -> [`ENVIRONMENT_VARIABLES.md`](ENVIRONMENT_VARIABLES.md)                                                     |
 | **Operate OIDC login for UI**              | [`OIDC_UI_AUTH_GUIDE.md`](OIDC_UI_AUTH_GUIDE.md) -> [`ENVIRONMENT_VARIABLES.md`](ENVIRONMENT_VARIABLES.md)                                             |

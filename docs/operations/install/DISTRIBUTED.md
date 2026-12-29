@@ -36,7 +36,7 @@ In a distributed deployment the databases are provisioned externally and the Syn
                     +-----------------------------+
 ```
 
-**Upgrading an existing installation?** See [Upgrading](#upgrading).
+**Upgrading an existing installation?** See [Upgrading](UPGRADE.md#distributed).
 
 ## Databases
 
@@ -209,17 +209,3 @@ Use the standalone compose files and [Environment Variables](../ENVIRONMENT_VARI
 | UI          | `privxsshcom/privx-reporter-ui:latest`   | [`docker-compose-ui.yml`](../../../release/reporter_ui/docker-compose-ui.yml)       |
 
 The Sync Server does not expose any ports. The UI exposes port `8501`. If report files must persist or be accessible outside the container, attach a persistent volume to the container path set by `REPORT_OUT_DIR` (the compose files use `/root/reports`).
-
-## Upgrading
-
-Read the [release notes](../../release-notes/) of the new version first, and upgrade all components to the same version.
-
-1. Back up both databases, and the `.env` and compose files of all hosts.
-2. **CLI host**: pull `privxsshcom/privx-reporter-cli:latest`, run the [installer](#install) again with `INSTALL_TYPE=distributed`, then run `post_install --secure`.
-3. **Sync Server and UI hosts**: replace the compose file with the one from the new release, add your own changes to it, and set any new variables. Then:
-
-   ```sh
-   docker compose -f <compose file> pull
-   docker compose -f <compose file> up -d
-   ```
-
