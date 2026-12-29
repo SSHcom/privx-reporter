@@ -1,3 +1,4 @@
+# Only used by api_db_tiles and file_transfers, which are not shown in any dashboard view at the moment.
 from __future__ import annotations
 
 from datetime import UTC, datetime

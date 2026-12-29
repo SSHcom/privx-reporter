@@ -196,4 +196,4 @@ admin event disable --code 802
 
 - Returns an error if the code is not found in the admin table.
 - Fixed events cannot be enabled or disabled — they are always sync targets.
-- For the events used by the Sync Overview dashboard, see the [UI guide](UI_ADMIN_GUIDE.md#sync-overview-dashboard).
+- For the events used by the dashboard, see the [UI guide](UI_ADMIN_GUIDE.md#dashboard).

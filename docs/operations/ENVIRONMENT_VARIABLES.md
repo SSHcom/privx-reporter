@@ -80,7 +80,7 @@ Each source uses `interval_minutes,range_minutes,retention_days`:
 
 The `login` source has no variable of its own. It uses the interval and range from `SYNC_AUDIT`, and its retention is fixed at 31 days.
 
-The UI also reads `SYNC_SOURCES`, to decide which Sync Overview widgets have data. In a distributed installation, set it on the UI host as well. See [`SYNC_SOURCES` in the UI container](UI_ADMIN_GUIDE.md#sync_sources-in-the-ui-container).
+The UI also reads `SYNC_SOURCES`, to decide which dashboard widgets have data. In a distributed installation, set it on the UI host as well. See [`SYNC_SOURCES` in the UI container](UI_ADMIN_GUIDE.md#sync_sources-in-the-ui-container).
 
 ## Reporter Variables
 

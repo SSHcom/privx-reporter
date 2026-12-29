@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by
 from streamlit.logger import get_logger
 
 from ui.components.widgets.connections_by_type.data import DEFAULT_WINDOW, WINDOWS
-from ui.db.event_sync_queries import SYNC_OVERVIEW_ALERT_EVENT_CODES
+from ui.db.event_sync_queries import DASHBOARD_ALERT_EVENT_CODES
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
@@ -80,7 +80,7 @@ def _query_alerts(
             func.coalesce(subject, text).label("group_key"),
         )
         .where(
-            table.c.event_id.in_([str(code) for code in sorted(SYNC_OVERVIEW_ALERT_EVENT_CODES)]),
+            table.c.event_id.in_([str(code) for code in sorted(DASHBOARD_ALERT_EVENT_CODES)]),
             table.c.timestamp >= start,
             table.c.timestamp <= end,
         )

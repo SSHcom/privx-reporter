@@ -1,67 +1,70 @@
-"""Overview dashboard view — entity counts at a glance."""
+"""Overview dashboard view — based on synced data and live PrivX status."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from ui.components.widgets.overview_counts import data as overview_data
-from ui.components.widgets.overview_counts import widget as overview_widget
-from ui.components.widgets.overview_directories import data as directories_data
-from ui.components.widgets.overview_directories import widget as directories_widget
-from ui.services.data_fetch_manager import get_data_fetch_manager
-from ui.views.dashboard import (
-    get_refresh_cooldown_state,
-    mark_refresh,
-    render_data_age_caption,
-    render_refresh_warning,
-    set_refresh_warning_state,
-    should_bounce_refresh,
-)
+from ui.components.widgets.connection_tiles import widget as connection_tiles_widget
+from ui.components.widgets.connections_by_type import data as connections_data
+from ui.components.widgets.connections_by_type import widget as connections_by_type_widget
+from ui.components.widgets.critical_alerts import widget as critical_alerts_widget
+from ui.components.widgets.disk_used import data as disk_used_data
+from ui.components.widgets.disk_used import widget as disk_used_widget
+from ui.components.widgets.file_transfer_trail import data as file_transfer_trail_data
+from ui.components.widgets.file_transfer_trail import widget as file_transfer_trail_widget
+from ui.components.widgets.instance_health import widget as instance_health_widget
+from ui.components.widgets.license import widget as license_widget
+from ui.components.widgets.login_tiles import widget as login_tiles_widget
+from ui.components.widgets.logins import widget as logins_widget
+from ui.components.widgets.password_rotation_failed_trail import data as rotation_failed_trail_data
+from ui.components.widgets.password_rotation_failed_trail import widget as rotation_failed_trail_widget
+from ui.db.event_sync_queries import DASHBOARD_ALERT_EVENT_CODES
+from ui.services import sync_availability
+from ui.views.dashboard import render_connection_widget, render_event_widget
 
 
 def render() -> None:
-    """Render the overview dashboard view."""
-    cooldown_key = "dashboard_overview_refresh_last_click"
-    manager = get_data_fetch_manager()
-    # Bump cache key when response schema changes (e.g. new trend fields)
-    source_id = "overview_counts_v3"
-    force_refresh = False
+    """Render the Overview dashboard view."""
+    st.subheader("Overview based on synced events and connections, and live PrivX status")
 
-    if st.button("Refresh", key="dashboard_overview_refresh"):
-        if not should_bounce_refresh(cooldown_key):
-            can_refresh, remaining_seconds = get_refresh_cooldown_state(cooldown_key, cooldown_seconds=10)
-            if can_refresh:
-                set_refresh_warning_state(cooldown_key, visible=False)
-                force_refresh = True
-                mark_refresh(cooldown_key)
-            else:
-                set_refresh_warning_state(cooldown_key, visible=True)
-        else:
-            set_refresh_warning_state(cooldown_key, visible=False)
-
-    render_refresh_warning(cooldown_key, cooldown_seconds=10)
-
-    if not force_refresh and (not manager.has_cache(source_id) or not manager.has_cache("overview_directories")):
-        st.info("No cached data yet. Click Refresh to load data.")
-        render_data_age_caption(None)
-        return
-
-    source_readers = manager.load_page_data(
-        "overview",
-        {
-            source_id: overview_data.fetch_data,
-            "overview_directories": directories_data.fetch_data,
-        },
-        page_label="Overview",
-        force_refresh=force_refresh,
-        auto_refresh_stale=False,
-        data_ttl_seconds=600,
+    window = st.selectbox(
+        "Window",
+        options=list(connections_data.WINDOWS),
+        index=list(connections_data.WINDOWS).index(connections_data.DEFAULT_WINDOW),
+        key="dashboard_overview_window",
     )
-    data_age = manager.get_cache_age(source_id)
-    render_data_age_caption(data_age)
 
-    overview_widget.render(source_readers[source_id])
+    instance_health_widget.render()
 
-    st.divider()
-    st.subheader("Directory sources")
-    directories_widget.render(source_readers["overview_directories"])
+    if sync_availability.logins_synced():
+        logins_widget.render(window)
+        login_tiles_widget.render(window)
+    else:
+        sync_availability.logins_placeholder("Logins")
+
+    render_connection_widget("Connections by type", window, connections_by_type_widget.render)
+    render_connection_widget(None, window, connection_tiles_widget.render)
+    render_event_widget(
+        "File transfer trail", file_transfer_trail_data.EVENT_STATUSES, window, file_transfer_trail_widget.render
+    )
+    render_event_widget(
+        "Password rotation failed trail",
+        rotation_failed_trail_data.EVENT_CODES,
+        window,
+        rotation_failed_trail_widget.render,
+    )
+
+    # Shown even when only some codes are synced. The widget lists the missing ones.
+    missing_alert_codes = sync_availability.missing_event_codes(DASHBOARD_ALERT_EVENT_CODES)
+    if len(missing_alert_codes) == len(DASHBOARD_ALERT_EVENT_CODES):
+        sync_availability.events_placeholder("Critical alerts", missing_alert_codes)
+    else:
+        critical_alerts_widget.render(window, missing_alert_codes)
+
+    missing_disk_codes = sync_availability.missing_event_codes(disk_used_data.EVENT_CODES)
+    if missing_disk_codes:
+        sync_availability.events_placeholder("Disk used on PrivX servers", missing_disk_codes)
+    else:
+        disk_used_widget.render()
+
+    license_widget.render()

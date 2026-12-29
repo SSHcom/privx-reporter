@@ -42,7 +42,7 @@ Then update the model and run the [schema parity test](../../operations/CLI_ADMI
 - **No locking.** The Sync Server and the UI may start at the same time and apply the same migration.
 - **Statements that cannot run in a transaction** (for example `CREATE INDEX CONCURRENTLY`) do not work.
 - **Large tables.** Migrations run during startup, so rewriting a large table delays the services.
-- **Going back.** Upgrading does not run `down()` in reverse when an older version is installed again. An older version ignores migrations it does not know, so added tables and columns with defaults are harmless. Dropping, renaming or retyping breaks it. Say so in the release notes, because the [upgrade guide](../../operations/install/STANDALONE.md#going-back-to-the-previous-version) relies on them.
+- **Going back.** Upgrading does not run `down()` in reverse when an older version is installed again. An older version ignores migrations it does not know, so added tables and columns with defaults are harmless. Dropping, renaming or retyping breaks it. Say so in the release notes, because the [upgrade guide](../../operations/install/UPGRADE.md#going-back-to-the-previous-version) relies on them.
 
 ## Schema changes outside migrations
 

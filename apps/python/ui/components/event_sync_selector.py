@@ -6,8 +6,8 @@ import pandas as pd
 import streamlit as st
 
 from ui.db.event_sync_queries import (
-    SYNC_OVERVIEW_ALERT_EVENT_CODES,
-    SYNC_OVERVIEW_EVENT_CODES,
+    DASHBOARD_ALERT_EVENT_CODES,
+    DASHBOARD_EVENT_CODES,
     list_event_sync_rows,
     set_events_enabled,
 )
@@ -37,7 +37,7 @@ cannot be disabled.
 
 **All other events are optional.** Enable them only if you need them for:
 
-- the **Sync Overview** dashboard widgets (use *Show: Sync Overview* and *Show: Sync Overview – Alerts* \
+- the **Dashboard** widgets (use *Show: Dashboard* and *Show: Dashboard – Alerts* \
 to list these events), or
 - your own use: custom reports, or external tools that read the events from the sync database table.
 
@@ -70,7 +70,7 @@ def render_event_sync_selector() -> None:
         severities = severity_col.multiselect("Severity", sorted(df["severity"].unique()), key="event_sync_severity")
         state = state_col.radio(
             "Show",
-            ["All", "Enabled", "Disabled", "Fixed", "Sync Overview", "Sync Overview – Alerts"],
+            ["All", "Enabled", "Disabled", "Fixed", "Dashboard", "Dashboard – Alerts"],
             horizontal=True,
             key="event_sync_state",
         )
@@ -89,10 +89,10 @@ def render_event_sync_selector() -> None:
             mask &= ~df["enabled"]
         elif state == "Fixed":
             mask &= df["fixed"]
-        elif state == "Sync Overview":
-            mask &= df["code"].isin(SYNC_OVERVIEW_EVENT_CODES)
-        elif state == "Sync Overview – Alerts":
-            mask &= df["code"].isin(SYNC_OVERVIEW_ALERT_EVENT_CODES)
+        elif state == "Dashboard":
+            mask &= df["code"].isin(DASHBOARD_EVENT_CODES)
+        elif state == "Dashboard – Alerts":
+            mask &= df["code"].isin(DASHBOARD_ALERT_EVENT_CODES)
         shown = df[mask]
         editable_codes = [int(c) for c in shown.loc[~shown["fixed"], "code"]]
 

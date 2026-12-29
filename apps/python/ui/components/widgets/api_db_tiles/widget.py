@@ -1,3 +1,4 @@
+# Not shown in any dashboard view at the moment. Kept for possible later use.
 from __future__ import annotations
 
 import streamlit as st
