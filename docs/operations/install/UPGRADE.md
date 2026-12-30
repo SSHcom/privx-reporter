@@ -123,6 +123,8 @@ With `ENV_SOURCE=env`, compare `docker-compose-env.yml` instead.
 
 ### 9 ) Update the CLI and start the containers
 
+If Python 3.13 is not the OS default, run `post_install` as described in [Python version](PYTHON_VERSION.md).
+
 ```sh
 post_install --secure
 docker compose up -d --build

@@ -39,7 +39,7 @@ The CLI can also be installed on macOS, but this is not a supported production c
 
 - **Host:**
   - [Docker](https://www.docker.com/) engine with `docker compose`
-  - [Python](https://www.python.org/) 3.13 or newer
+  - [Python](https://www.python.org/) 3.13 or newer. It does not have to be the OS default, see [Python version](PYTHON_VERSION.md)
   - [UV](https://docs.astral.sh/uv/)
   - [Git](https://git-scm.com/)
 - **Docker images** available in the local Docker registry or on Docker Hub:
@@ -81,7 +81,7 @@ No external database provisioning is needed — the standalone compose files inc
 ### 1 ) Verify prerequisites:
 
 ```sh
- python3 -V
+ python3 -V   # or python3.13 -V, if it is not the OS default
  uv -V
  docker compose version
  git --version
@@ -125,6 +125,8 @@ The installer deploys the following to `/opt/reporter`:
   ```sh
    post_install --secure
   ```
+   If Python 3.13 is not the OS default, run it as described in [Python version](PYTHON_VERSION.md).
+
    Using the `--secure` option will make the command update Python dependencies having potential security issues.
 
 ## Configuration

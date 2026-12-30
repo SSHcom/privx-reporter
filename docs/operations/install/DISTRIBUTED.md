@@ -66,7 +66,7 @@ Container orchestrators (ECS, Cloud Run, Kubernetes, etc.) are **not supported**
 
 - **Host**:
   - [Docker](https://www.docker.com/) engine with `docker compose`
-  - [Python](https://www.python.org/) 3.13 or newer
+  - [Python](https://www.python.org/) 3.13 or newer. It does not have to be the OS default, see [Python version](PYTHON_VERSION.md)
   - [UV](https://docs.astral.sh/uv/)
   - [Git](https://git-scm.com/)  
 
@@ -78,7 +78,7 @@ Container orchestrators (ECS, Cloud Run, Kubernetes, etc.) are **not supported**
 1. Verify prerequisites:
 
 ```sh
-python3 -V
+python3 -V   # or python3.13 -V, if it is not the OS default
 uv -V
 docker compose version
 git -v
@@ -112,6 +112,8 @@ source ~/.bashrc
 ```sh
 post_install --secure
 ```
+
+If Python 3.13 is not the OS default, run it as described in [Python version](PYTHON_VERSION.md).
 
 The installer deploys:
 
