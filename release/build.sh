@@ -53,6 +53,10 @@ if [[ -n "$version_tag" ]]; then
   cmd_sync+=(-t "privxsshcom/privx-reporter-sync${dev_suffix}:${version_tag}")
 fi
 
+# Version shown in the UI sidebar: --version if given, otherwise the pyproject.toml version.
+app_version="${version_tag:-$(awk -F'"' '/^version = / { print $2; exit }' pyproject.toml)}"
+cmd_ui+=(--build-arg "APP_VERSION=${app_version}")
+
 pids=()
 
 case "$component" in
