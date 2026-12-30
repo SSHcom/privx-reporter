@@ -39,7 +39,7 @@ The CLI can also be installed on macOS, but this is not a supported production c
 
 - **Host:**
   - [Docker](https://www.docker.com/) engine with `docker compose`
-  - [Python](https://www.python.org/) 3.13 or newer
+  - [Python](https://www.python.org/) 3.13 or newer. It does not have to be the OS default, see [Python version](PYTHON_VERSION.md)
   - [UV](https://docs.astral.sh/uv/)
   - [Git](https://git-scm.com/)
 - **Docker images** available in the local Docker registry or on Docker Hub:
@@ -52,6 +52,8 @@ The CLI can also be installed on macOS, but this is not a supported production c
 
 
 No external database provisioning is needed — the standalone compose files include local PostgreSQL containers.
+
+**Upgrading an existing installation?** See [Upgrading](UPGRADE.md#standalone).
 
 ## Document contents
 
@@ -79,7 +81,7 @@ No external database provisioning is needed — the standalone compose files inc
 ### 1 ) Verify prerequisites:
 
 ```sh
- python3 -V
+ python3 -V   # or python3.13 -V, if it is not the OS default
  uv -V
  docker compose version
  git --version
@@ -123,6 +125,8 @@ The installer deploys the following to `/opt/reporter`:
   ```sh
    post_install --secure
   ```
+   If Python 3.13 is not the OS default, run it as described in [Python version](PYTHON_VERSION.md).
+
    Using the `--secure` option will make the command update Python dependencies having potential security issues.
 
 ## Configuration
@@ -216,6 +220,8 @@ Changing the configuration differs depending on the storage medium:
 
 ### 6 ) Post installation notes
 
+The PrivX API client needs a role with the permissions listed in [PrivX permissions](../PRIVX_PERMISSIONS.md).
+
 If the configuration medium is the database, go through the following in the App Configuration page:
   - Configure the Sync Server to make it start collecting PrivX records
   - Configure OIDC providers (if used)
@@ -232,7 +238,7 @@ If the configuration medium is the `.env` file:
 
 ## Database migrations
 
-Migrations are applied automatically when the Sync Server or UI starts for the first time. To run them manually:
+Migrations are applied automatically when the Sync Server or UI starts. To run them manually:
 
 ```sh
 admin migration up
@@ -388,4 +394,3 @@ If you want to have the data and/or admin databases elsewhere (e.g. a managed Po
   - Remove the `reporter-data-db` service
   - Remove the `reporter-admin-db` services 
   - Also remove any `depends_on` references to those services.
-

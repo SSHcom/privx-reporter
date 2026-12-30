@@ -81,6 +81,11 @@ PAGE_STYLE = (
       padding-top: -14px;
       padding-bottom: -14px;
     }
+    /* Pull the version up over the blank space below the logo (30px logo in a 90px button) */
+    .st-key-app_version {
+        width: 220px;
+        margin-top: -3rem;
+    }
     /* Target only the report view picker (key="report_group_view_picker"). */
     .st-key-report_group_view_picker div[data-baseweb="select"] > div {
       background-color: %(selector_color)s !important;

@@ -15,6 +15,7 @@ from lib._shared.helpers import python_app_root
 from lib.clients.privx import clear_privx_client_cache
 from lib.env import EnvConfig
 from lib.service.env_source import reloadEnv
+from ui.components.event_sync_selector import EVENT_SYNC_ANCHOR, render_event_sync_selector
 from ui.components.sidebar import render_sidebar
 from ui.constants import APP_CONFIG_PAGE_TITLE
 from ui.db.app_config_queries import read_all_app_config_values, upsert_app_config_values
@@ -343,6 +344,8 @@ def _main() -> None:
     if missing_mandatory_keys:
         st.warning(f"Missing value(s) for {len(missing_mandatory_keys)} mandatory setting(s)")
 
+    st.markdown(f"[Event sync selection ↓](#{EVENT_SYNC_ANCHOR})")
+
     with st.form("admin_app_config_form"):
         current_section_id = None
         for field in schema:
@@ -465,6 +468,9 @@ def _main() -> None:
                 st.error(message)
 
         submitted = st.form_submit_button("Save Configuration")
+
+    st.subheader("Event sync", anchor=EVENT_SYNC_ANCHOR)
+    render_event_sync_selector()
 
     if not submitted:
         return

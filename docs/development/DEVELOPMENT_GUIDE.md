@@ -8,6 +8,12 @@ The recommended development approach is example-first.
 
 Some topics like "Sync Server: time series" and "UI: OIDC" are complex and difficult to document without going into too much detail. To gain a proper understanding, reading the guides without investigating existing code will likely not be enough.
 
+## Database
+
+The database schema is managed entirely from code, by migrations that the Sync Server and UI apply on startup. Table models are in `apps/python/lib/database/models/`.
+
+1. [Database and migrations](guide/database_migrations.md)
+
 ## Report development
 
 1. [Reports high-level architecture](guide/reports_hl_architecture.md)

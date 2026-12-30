@@ -36,6 +36,8 @@ In a distributed deployment the databases are provisioned externally and the Syn
                     +-----------------------------+
 ```
 
+**Upgrading an existing installation?** See [Upgrading](UPGRADE.md#distributed).
+
 ## Databases
 
 PrivX Reporter uses two PostgreSQL databases:
@@ -46,6 +48,8 @@ PrivX Reporter uses two PostgreSQL databases:
 They can run as separate instances or share a single combined instance. When sharing, TimescaleDB must be enabled on that instance. Both databases must be provisioned and reachable before installing any component. Have their connection details ready (host, port, database name, user, password, SSL mode). On a first-time installation the databases should be empty.
 
 Database migrations are applied automatically when the Sync Server or UI starts. They can also be run explicitly from a CLI host with `admin migration up`.
+
+The PrivX API client used by all components needs a role with the permissions listed in [PrivX permissions](../PRIVX_PERMISSIONS.md).
 
 ## Supported platforms
 
@@ -62,7 +66,7 @@ Container orchestrators (ECS, Cloud Run, Kubernetes, etc.) are **not supported**
 
 - **Host**:
   - [Docker](https://www.docker.com/) engine with `docker compose`
-  - [Python](https://www.python.org/) 3.13 or newer
+  - [Python](https://www.python.org/) 3.13 or newer. It does not have to be the OS default, see [Python version](PYTHON_VERSION.md)
   - [UV](https://docs.astral.sh/uv/)
   - [Git](https://git-scm.com/)  
 
@@ -74,7 +78,7 @@ Container orchestrators (ECS, Cloud Run, Kubernetes, etc.) are **not supported**
 1. Verify prerequisites:
 
 ```sh
-python3 -V
+python3 -V   # or python3.13 -V, if it is not the OS default
 uv -V
 docker compose version
 git -v
@@ -108,6 +112,8 @@ source ~/.bashrc
 ```sh
 post_install --secure
 ```
+
+If Python 3.13 is not the OS default, run it as described in [Python version](PYTHON_VERSION.md).
 
 The installer deploys:
 
@@ -172,6 +178,8 @@ Use [`release/reporter_ui/docker-compose-ui-mapped.yml`](../../../release/report
 ```sh
 docker compose -f docker-compose-ui-mapped.yml up -d
 ```
+
+Set `SYNC_SOURCES` on the UI host to the same value as for the Sync Server. `create_env` does not ask for it in a distributed installation. Without it, most of the [dashboard](../UI_ADMIN_GUIDE.md#dashboard) shows "Not available".
 
 ### Set UI super-admin password
 

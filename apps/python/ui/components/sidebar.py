@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import streamlit as st
 
 from ui.components.home_logo_link import render_home_logo_link
@@ -38,6 +40,11 @@ def render_sidebar() -> None:
             st.session_state[keys.SELECTED_PRIMARY] = None
             st.session_state[keys.SELECTED_SUBCOMMAND] = None
             st.switch_page("pages/_1_Home.py")
+
+        app_version = os.getenv("APP_VERSION", "").strip()
+        if app_version:
+            with st.container(key="app_version"):
+                st.caption(f"Version {app_version}", text_alignment="center")
 
         display_name = st.session_state.get(keys.DISPLAY_NAME) or st.session_state.get(keys.USERNAME, "")
 

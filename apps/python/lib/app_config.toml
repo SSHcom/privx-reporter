@@ -244,7 +244,7 @@ label = "Sync sources (order)"
 description = "Comma-separated sources processed in listed order."
 type = "csv"
 widget = "text"
-default = "trends,concurrent,connection,audit"
+default = "trends,concurrent,connection,audit,login"
 validate = "non_empty"
 order = 80
 

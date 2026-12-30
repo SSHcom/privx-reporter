@@ -94,3 +94,40 @@ def test_backfill_all_respects_configured_source_order(
     assert mock_backfill_connections.call_count == 1
     assert mock_backfill_audit.call_count == 1
     assert execution_order == ["connection", "audit"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("source", "configured", "called"),
+    [
+        ("all", ["trends", "concurrent", "connection", "audit", "login"], ["connection", "audit", "login"]),
+        ("login", ["audit"], ["login"]),
+        ("all", ["trends"], []),
+    ],
+)
+def test_backfill_selects_supported_sources(source: str, configured: list[str], called: list[str]) -> None:
+    module = "administration.sync.backfill.module"
+    config = SimpleNamespace(
+        sources=configured,
+        batch_size=777,
+        window_sizes_minutes=[5],
+        max_records_per_window=55_000,
+        window_size_down_minutes=5,
+    )
+    order: list[str] = []
+    with (
+        patch(f"{module}.SyncConfig", return_value=config),
+        patch(f"{module}.init_databases"),
+        patch(f"{module}.get_privx_client"),
+        patch(f"{module}.backfill_audit_events", side_effect=lambda *a, **k: order.append("audit") or 1),
+        patch(f"{module}.backfill_connections", side_effect=lambda *a, **k: order.append("connection") or 1),
+        patch(f"{module}.backfill_login_summary", side_effect=lambda *a, **k: order.append("login") or 5),
+    ):
+        result = handle_backfill(argparse.Namespace(days=1, from_date=None, source=source, batch_size=None), {})
+
+    assert order == called
+    if called:
+        assert result["error_message"] is None
+        assert "5 logins" in str(result["info_message"])
+    else:
+        assert "no source to backfill" in str(result["error_message"])

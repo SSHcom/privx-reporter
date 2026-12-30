@@ -14,12 +14,14 @@ from lib.clients.privx import get_privx_client
 from lib.database import init_databases
 from lib.database.sync import run_trend_sync, sync_audit_events, sync_connections
 from lib.database.sync.concurrent import sync_concurrent_stats
+from lib.database.sync.login_summary import sync_login_summary
 from lib.database.sync.trend import DEFAULT_TREND_DAYS, TrendAPI
 from lib.env import EnvConfig
 from lib.env_sync import (
     AUDIT_EVENT_SOURCE,
     CONCURRENT_SOURCE,
     CONNECTION_SOURCE,
+    LOGIN_SOURCE,
     TREND_SOURCE,
     SyncConfig,
     check_sync_config_ready,
@@ -127,6 +129,7 @@ def main() -> None:
         # Track last sync time for each source
         last_audit_sync = 0.0
         last_connection_sync = 0.0
+        last_logins_sync = 0.0
         last_trend_sync_date: date | None = None
 
         # Start concurrent stats collection in a background thread (every 60s)
@@ -157,6 +160,7 @@ def main() -> None:
                         AUDIT_EVENT_SOURCE,
                         CONNECTION_SOURCE,
                         CONCURRENT_SOURCE,
+                        LOGIN_SOURCE,
                     ):
                         raise ValueError(f"Unsupported sync source configured: {source}")
 
@@ -194,6 +198,18 @@ def main() -> None:
                                 window_size_down_minutes=config.window_size_down_minutes,
                             )
                             last_connection_sync = current_time
+
+                    elif source == LOGIN_SOURCE:
+                        # Logins are audit events, so they follow the SYNC_AUDIT interval and initial range.
+                        logins_interval_seconds = audit_event_config.minutes * 60
+                        if current_time - last_logins_sync >= logins_interval_seconds:
+                            sync_login_summary(
+                                api,
+                                audit_event_config.range_minutes,
+                                config.batch_size,
+                                max_range_hours=config.max_range_hours,
+                            )
+                            last_logins_sync = current_time
 
                 if TREND_SOURCE not in config.sources:
                     last_trend_sync_date = _sync_trend_daily_if_due(

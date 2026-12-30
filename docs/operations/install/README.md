@@ -1,5 +1,9 @@
 # Installation
 
+> To upgrade an existing installation, see [Upgrading](UPGRADE.md).
+
+> The Reporter CLI needs Python 3.13 or newer, both during installation and when you run it. If the default `python3` of the host is older, you do not need to change it: [Python version](PYTHON_VERSION.md) describes how to install a suitable version next to it and use that version for Reporter only.
+
 PrivX Reporter supports two deployment models. Each guide is self-contained — pick the one that matches your environment and follow it end-to-end.
 
 ## [Standalone](STANDALONE.md)

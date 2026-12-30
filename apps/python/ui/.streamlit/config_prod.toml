@@ -7,3 +7,9 @@ toolbarMode = "viewer"
 runOnSave = false
 fileWatcherType = "none"
 headless = true
+
+[theme.sidebar]
+backgroundColor="#072433"
+secondaryBackgroundColor="#0b3044"
+primaryColor="#072433"
+textColor="#ffffff"
