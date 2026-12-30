@@ -98,6 +98,43 @@ OIDC_2_PROMPT=select_account
 OIDC_2_STATE_SECRET=<long-random-secret>
 ```
 
+## Providers with an Internal CA or Self-Signed Certificate
+
+By default, the UI only trusts public CAs. If the certificate of your OIDC provider is issued by an internal CA, or is self-signed, let the `reporter-ui` container use the trust store of its host:
+
+1. On the host that runs `reporter-ui`, add the CA certificate (or the self-signed certificate) in PEM format to the trust store. Skip this if the host already trusts it.
+
+   ```sh
+   sudo cp my-ca.crt /etc/pki/ca-trust/source/anchors/
+   sudo update-ca-trust
+   ```
+
+   A self-signed certificate must be marked as a CA (`CA:TRUE` in its basic constraints). Otherwise `update-ca-trust` leaves it out of the trust store without an error. Check with `openssl x509 -in my-ca.crt -noout -ext basicConstraints`.
+
+2. In the `reporter-ui` service of your compose file, uncomment the volume and both variables:
+
+   ```yaml
+   services:
+     reporter-ui:
+       volumes:
+         - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/reporter/host-ca-bundle.pem:ro
+       environment:
+         SSL_CERT_FILE: /etc/reporter/host-ca-bundle.pem
+         REQUESTS_CA_BUNDLE: /etc/reporter/host-ca-bundle.pem
+   ```
+
+   Both variables are required. With only one of them, some of the requests to the provider fail.
+
+   The path is for Rocky Linux and Red Hat Enterprise Linux. If the file does not exist on the host, Docker creates an empty directory in its place and HTTPS requests from the UI fail.
+
+3. Recreate the container. Repeat this step whenever the trust store of the host changes.
+
+   ```sh
+   docker compose -f <compose file> up -d --force-recreate reporter-ui
+   ```
+
+The host name in `OIDC_<n>_ISSUER` must match the certificate. The browsers of the users must also trust the certificate.
+
 ## Provider Notes
 
 ### Keycloak
@@ -237,6 +274,7 @@ Check:
 
 - the issuer URL is correct
 - the UI runtime can reach the IdP
+- the UI trusts the certificate of the IdP. The login page shows the same "IdP is not reachable" message for certificate problems. If `docker logs reporter-ui` contains `CERTIFICATE_VERIFY_FAILED`, see [Providers with an Internal CA or Self-Signed Certificate](#providers-with-an-internal-ca-or-self-signed-certificate)
 - the provider is enabled (`OIDC_<n>_ENABLED=true`)
 
 ### `invalid_grant` or `Code not valid`

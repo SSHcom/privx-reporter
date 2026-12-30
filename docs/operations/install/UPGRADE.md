@@ -113,6 +113,7 @@ Compare your old compose file with the new one, and add your own changes to the 
 
 - [OIDC variables](STANDALONE.md#how-to-handle-oidc-environment-variables) that you uncommented
 - A [UI TLS certificate](STANDALONE.md#ui-tls-certificate) volume
+- The [host CA certificates](../OIDC_UI_AUTH_GUIDE.md#providers-with-an-internal-ca-or-self-signed-certificate) volume and variables
 - Removed database services, when using [external databases](STANDALONE.md#using-external-databases)
 
 ```sh
