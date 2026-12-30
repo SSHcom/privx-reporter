@@ -35,4 +35,8 @@ COPY --from=builder $REPORTER_HOME $REPORTER_HOME
 
 RUN ln -s $REPORTER_HOME/bin/ui /usr/local/bin/reporter-ui
 
+# Provided by release/build.sh, shown in the UI sidebar
+ARG APP_VERSION
+ENV APP_VERSION=$APP_VERSION
+
 CMD ["reporter-ui", "--no-dotenv"]

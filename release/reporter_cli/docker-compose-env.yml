@@ -91,6 +91,8 @@ services:
       - 8501:8501
     volumes:
       - ${REPORT_OUT_DIR}:/root/reports
+      # Trust the CA certificates of the host (see docs/operations/OIDC_UI_AUTH_GUIDE.md)
+      # - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/reporter/host-ca-bundle.pem:ro
     networks:
       - reporter-shared-network
     environment:
@@ -98,6 +100,10 @@ services:
 
       SSL_CERT: /opt/reporter/certs/fullchain.pem
       SSL_KEY: /opt/reporter/certs/privatekey.pem
+
+      # Uncomment both together with the host CA volume above
+      # SSL_CERT_FILE: /etc/reporter/host-ca-bundle.pem
+      # REQUESTS_CA_BUNDLE: /etc/reporter/host-ca-bundle.pem
 
       REPORT_API_BATCH_SIZE: ${REPORT_API_BATCH_SIZE:-500}
       REPORT_OUT_DIR: /root/reports

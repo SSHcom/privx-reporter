@@ -113,6 +113,7 @@ Compare your old compose file with the new one, and add your own changes to the 
 
 - [OIDC variables](STANDALONE.md#how-to-handle-oidc-environment-variables) that you uncommented
 - A [UI TLS certificate](STANDALONE.md#ui-tls-certificate) volume
+- The [host CA certificates](../OIDC_UI_AUTH_GUIDE.md#providers-with-an-internal-ca-or-self-signed-certificate) volume and variables
 - Removed database services, when using [external databases](STANDALONE.md#using-external-databases)
 
 ```sh
@@ -122,6 +123,8 @@ diff ~/reporter-compose/docker-compose.yml /opt/reporter/docker-compose.yml
 With `ENV_SOURCE=env`, compare `docker-compose-env.yml` instead.
 
 ### 9 ) Update the CLI and start the containers
+
+If Python 3.13 is not the OS default, run `post_install` as described in [Python version](PYTHON_VERSION.md).
 
 ```sh
 post_install --secure

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import jwt
@@ -9,6 +8,7 @@ import streamlit as st
 from jwt import PyJWKClient
 from streamlit.logger import get_logger
 
+from lib import env_oidc
 from ui.services.auth.oidc_claims import extract_id_token_exp
 
 logger = get_logger(__name__)
@@ -40,17 +40,7 @@ def _response_error_summary(response: requests.Response) -> dict[str, object]:
 
 
 def _get_oidc_config(provider_name: str) -> dict[str, str]:
-    provider = str(provider_name or "").strip()
-    if not provider:
-        raise ValueError("Missing OIDC provider id")
-
-    prefix = f"{provider.upper()}_"
-
-    return {
-        "issuer": os.environ[f"{prefix}OIDC_ISSUER"].rstrip("/"),
-        "client_id": os.environ[f"{prefix}OIDC_CLIENT_ID"],
-        "client_secret": os.environ[f"{prefix}OIDC_CLIENT_SECRET"],
-    }
+    return env_oidc.get_oidc_config_dict(int(provider_name))
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -200,7 +190,8 @@ def _refresh_oidc_token() -> bool:
                 new_id_token=str(refreshed_id_token),
                 existing_id_token=str(existing_id_token) if existing_id_token else None,
                 jwks_uri=str(metadata["jwks_uri"]),
-                issuer=cfg["issuer"],
+                # Same as at login: cfg["issuer"] has no trailing slash, but the token's issuer may have one.
+                issuer=str(metadata.get("issuer") or cfg["issuer"]),
                 client_id=cfg["client_id"],
             )
         new_id_token = refreshed_id_token or existing_id_token

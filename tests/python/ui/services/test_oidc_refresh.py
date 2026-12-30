@@ -4,7 +4,9 @@ import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 
 from ui.services.auth import oidc_refresh
 from ui.services.session import keys
@@ -105,6 +107,53 @@ def test_refresh_success(monkeypatch: pytest.MonkeyPatch) -> None:
     update_oidc_session.assert_called_once()
     assert update_oidc_session.call_args.kwargs["token"] == "test-session-token"
     assert update_oidc_session.call_args.kwargs["oidc_access_token"] == "new-access-token"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("slot", ["1", "2"])
+@pytest.mark.parametrize("issuer", ["https://idp.example.com/realm", "https://idp.example.com/"])
+def test_refresh_uses_slot_config_and_published_issuer(monkeypatch: pytest.MonkeyPatch, slot: str, issuer: str) -> None:
+    """Refresh reads the OIDC_<slot>_* settings and accepts ID tokens from the issuer that the IdP publishes."""
+    monkeypatch.setenv("ENV_SOURCE", "env")
+    for n in ("1", "2"):
+        monkeypatch.setenv(f"OIDC_{n}_ISSUER", issuer if n == slot else "https://other.example.com")
+        monkeypatch.setenv(f"OIDC_{n}_CLIENT_ID", f"client-{n}")
+        monkeypatch.setenv(f"OIDC_{n}_CLIENT_SECRET", f"secret-{n}")
+        monkeypatch.setenv(f"OIDC_{n}_REDIRECT_URI", "https://reporter/0_Login")
+        monkeypatch.setenv(f"OIDC_{n}_POST_LOGOUT_REDIRECT_URI", "https://reporter/")
+        monkeypatch.setenv(f"OIDC_{n}_STATE_SECRET", "state-secret")
+
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    now = int(time.time())
+    claims = {"iss": issuer, "aud": f"client-{slot}", "sub": "subject-1", "iat": now, "exp": now + 300}
+    id_token = jwt.encode(claims, private_key, algorithm="RS256")
+
+    st_stub = _make_streamlit_stub()
+    _setup_fake_session(st_stub)
+    st_stub.session_state["auth_source"] = f"oidc:{slot}"
+    st_stub.session_state["oidc_id_token"] = id_token
+
+    fetch_metadata = MagicMock(
+        return_value={"issuer": issuer, "token_endpoint": "https://idp/token", "jwks_uri": "https://idp/jwks"}
+    )
+    response = MagicMock(ok=True)
+    response.json.return_value = {"access_token": "new-access-token", "expires_in": 300, "id_token": id_token}
+    post = MagicMock(return_value=response)
+    jwks_client = MagicMock()
+    jwks_client.get_signing_key_from_jwt.return_value.key = private_key.public_key()
+
+    monkeypatch.setattr(oidc_refresh, "st", st_stub)
+    monkeypatch.setattr(oidc_refresh, "_fetch_oidc_metadata", fetch_metadata)
+    monkeypatch.setattr(oidc_refresh.requests, "post", post)
+    monkeypatch.setattr(oidc_refresh, "PyJWKClient", lambda uri: jwks_client)
+    monkeypatch.setattr("ui.db.session_repo.update_oidc_session", MagicMock(return_value=True))
+
+    assert oidc_refresh._refresh_oidc_token() is True
+
+    fetch_metadata.assert_called_once_with(issuer.rstrip("/"))
+    assert post.call_args.kwargs["data"]["client_id"] == f"client-{slot}"
+    assert post.call_args.kwargs["data"]["client_secret"] == f"secret-{slot}"
+    assert st_stub.session_state["oidc_access_token"] == "new-access-token"
 
 
 @pytest.mark.unit

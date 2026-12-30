@@ -20,6 +20,7 @@ Components: `cli`, `ui`, `sync`, `all`
   - Without this flag, images are loaded locally (`docker buildx build --load`) and not pushed.
 - `--version <x.x.x>`
   - Adds an additional version tag besides `:latest`.
+  - Also sets the version shown in the UI sidebar. Without this flag, the version from `pyproject.toml` is shown.
 - `docker-build-args...`
   - Passed through to `docker buildx build` (for example `--build-arg KEY=VALUE`).
 

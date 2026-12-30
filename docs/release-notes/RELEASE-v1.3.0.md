@@ -30,6 +30,19 @@
 - Supports `--source login`
 - Fixed: `--source all` failed when `SYNC_SOURCES` contained `trends` or `concurrent`. They are now skipped
 
+### Fixed: OIDC users were logged out when their access token expired
+
+- Refreshing the OIDC token always failed, which ended the UI session. The session now continues for as long as the identity provider allows the refresh
+
+### Other UI changes
+
+- The Reporter version is shown under the logo in the sidebar
+- Fixed: wrong colors in the _Report View_ selector
+
+### Documentation
+
+- The CLI needs Python 3.13 or newer, but it does not have to be the OS default. [Python version](../operations/install/PYTHON_VERSION.md) describes how to install it next to an older default version, for example on Rocky Linux 9 and RHEL 9
+
 ## Upgrade notes
 
 Upgrade the installation as described in the upgrade guide for [standalone](../operations/install/UPGRADE.md#standalone) or [distributed](../operations/install/UPGRADE.md#distributed) installations. The new `login_summary` table is created automatically when the sync server or UI starts.
