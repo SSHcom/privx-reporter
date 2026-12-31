@@ -80,15 +80,92 @@ Logins sync (`login` in `SYNC_SOURCES`):
 
 ## Sync Strategy Tuning
 
+### Sync Range and Time Window
+
+Both are periods of time, but at different levels:
+
+| | Sync range | Time window |
+|---|---|---|
+| What it is | The whole period one sync run must cover | One slice of the sync range |
+| Starts at | The latest stored record, or `now - range_minutes` on the first run | Where the previous window ended |
+| Ends at | `now`, read once when the run begins. Newer records are left for the next run | Start plus the current window size, but never after the end of the sync range |
+| How many | One per run | One or more per run |
+| Length | Fixed when the run starts, at most `SYNC_MAX_RANGE_HOURS` | Changes during the run, using the sizes in `SYNC_WINDOW_SIZES_MINUTES` |
+
+For example, if the latest stored record is from 10:00 and a run starts at 11:00, the sync range is 10:00-11:00. The run covers that hour in windows of a few minutes each: 10:00-10:03, 10:03-10:07, and so on.
+
+### How a Run Works
+
 Sync uses two controls at the same time:
-- **Time slicing**: split one sync cycle into time windows.
+- **Time slicing**: split the sync range into time windows.
 - **API pagination**: fetch each window in pages using offset/limit.
 
 This means one source cycle effectively does:
-1. Pick `start_time -> end_time` (latest stored timestamp or first-run look-back, then clamp with `SYNC_MAX_RANGE_HOURS`).
-2. Process that range in one window at a time (`SYNC_WINDOW_SIZES_MINUTES` controls possible window sizes).
+1. Pick the sync range, `start_time -> end_time` (latest stored timestamp or first-run look-back, then clamp with `SYNC_MAX_RANGE_HOURS`).
+2. Process the sync range one time window at a time (`SYNC_WINDOW_SIZES_MINUTES` controls possible window sizes).
 3. For each window, fetch from PrivX page-by-page (`SYNC_BATCH_SIZE` is the per-request `limit`).
 4. Insert rows idempotently; then decide the next window size from the window's `total_count` and `SYNC_MAX_RECORDS_PER_WINDOW`.
+
+### How the Record Maximum Drives the Window Size
+
+The goal is to keep each window at or below `SYNC_MAX_RECORDS_PER_WINDOW` records. The number of records in a period is not known in advance, so the sync adjusts the window size as it goes:
+
+1. Fetch a window. PrivX reports how many records it contains.
+2. Compare that number with `SYNC_MAX_RECORDS_PER_WINDOW`.
+3. At or below the maximum: make the next window one size longer. Above it: make the next window shorter.
+
+The window size therefore settles around the length that holds about `SYNC_MAX_RECORDS_PER_WINDOW` records. With the default settings (maximum 30,000):
+
+- **Busy period, 5,000 records per minute**: 6 minutes hold 30,000 records, so the size moves between 5, 6 and 7 minutes.
+- **Quiet period, 100 records per minute**: even 15 minutes hold only 1,500 records, so the size grows to 15 minutes and stays there.
+
+The maximum is a target, not a hard limit. A window above it is still fetched and stored in full, and only the next window gets shorter. Apart from the record count, only retryable errors (explained below) change the window size.
+
+### What Happens After Each Window
+
+```mermaid
+flowchart TD
+    start[Start of sync range, smallest window size] --> more{Sync range covered?}
+    more -->|yes| done[Run complete]
+    more -->|no| fetch[Fetch window, page by page]
+    fetch --> result{Result?}
+    result -->|success| move[Move to next window]
+    move --> count{Records in fetched window vs maximum?}
+    count -->|at or below| grow[Grow one size]
+    count -->|above| shrink[Shrink by down-step]
+    count -->|no records| keep[Keep size]
+    grow --> more
+    shrink --> more
+    keep --> more
+    result -->|PrivX busy or unreachable| min{Smallest window size?}
+    min -->|no| retry[Shrink, same start time]
+    retry --> fetch
+    min -->|yes, after 5 failed tries| stop[Stop run]
+    result -->|any other error| stop
+```
+
+- The maximum is `SYNC_MAX_RECORDS_PER_WINDOW`, and the down-step is `SYNC_WINDOW_SIZE_DOWN_MINUTES`.
+- Sizes never go beyond the smallest or largest value in `SYNC_WINDOW_SIZES_MINUTES`.
+
+The sync handles two kinds of errors differently:
+
+| | PrivX busy or unreachable (retryable) | Any other error |
+|---|---|---|
+| Examples | Connection error or timeout, HTTP 429, 502, 503 or 504 | HTTP 400, 401, 403 or 500, database error |
+| Would a retry help? | Probably. The problem often passes, and a smaller window is less work for PrivX | Probably not. The same request is likely to fail again, for example when a permission is missing |
+| What the sync does | Shrinks the window and tries again. At the smallest window size, tries each page request up to 5 times, with waits of 1, 2, 4 and 8 seconds, then stops the run | Stops the run and logs the error |
+
+After a stopped run, records already stored are kept, and the sync tries again at the next scheduled run.
+
+### Example Run
+
+This example uses the default sizes (3 to 15 minutes), down-step (2) and maximum (30,000 records). The top bar is the sync range, here 29 minutes long. Each row below it is one attempt to fetch a time window.
+
+![Example of sync window sizes changing over one sync run](diagrams/sync_window_timeline.svg)
+
+- Green: a "light" window, with 30,000 records or fewer. The next window is one size larger.
+- Yellow: a "heavy" window, with more than 30,000 records. Its records are kept, and only the next window is smaller.
+- Red outline: a failed window. It is retried with a smaller size from the same start time.
 
 ### `SYNC_WINDOW_SIZES_MINUTES`
 
@@ -96,6 +173,7 @@ This means one source cycle effectively does:
 - The list is sorted and used as the allowed window-size ladder.
 - Every cycle starts at the smallest value.
 - If a window is "light" (`total_count <= SYNC_MAX_RECORDS_PER_WINDOW`), next window grows to the next size.
+- If a window is empty (PrivX returns no records), the next window keeps the same size.
 - If a window is "heavy" (`total_count > SYNC_MAX_RECORDS_PER_WINDOW`), next window shrinks by `SYNC_WINDOW_SIZE_DOWN_MINUTES`, mapped to the nearest configured size.
 - On retryable API errors, the current window is shrunk first; only the minimum size window uses retry-with-backoff logic.
 

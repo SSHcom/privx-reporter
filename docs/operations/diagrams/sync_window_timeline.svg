@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13" role="img" aria-labelledby="title">
+  <title id="title">Example of one sync range covered by time windows of changing size</title>
+  <rect width="760" height="350" fill="#ffffff"/>
+  <g stroke="#d0d7de" stroke-dasharray="3 4">
+    <line x1="40" y1="42" x2="40" y2="310"/>
+    <line x1="280" y1="42" x2="280" y2="310"/>
+    <line x1="520" y1="42" x2="520" y2="310"/>
+    <line x1="736" y1="42" x2="736" y2="310"/>
+  </g>
+  <rect x="40" y="16" width="696" height="26" rx="3" fill="#0969da"/>
+  <g fill="#ffffff">
+    <text x="50" y="34">latest stored record</text>
+    <text x="388" y="34" text-anchor="middle" font-weight="bold">Sync range: 29 min</text>
+    <text x="726" y="34" text-anchor="end">now</text>
+  </g>
+  <g fill="#2da44e">
+    <rect x="40" y="64" width="72" height="20" rx="3"/>
+    <rect x="112" y="94" width="96" height="20" rx="3"/>
+    <rect x="208" y="124" width="120" height="20" rx="3"/>
+    <rect x="472" y="184" width="96" height="20" rx="3"/>
+    <rect x="568" y="244" width="72" height="20" rx="3"/>
+    <rect x="640" y="274" width="96" height="20" rx="3"/>
+  </g>
+  <rect x="328" y="154" width="144" height="20" rx="3" fill="#d4a72c"/>
+  <rect x="568" y="214" width="120" height="20" rx="3" fill="none" stroke="#cf222e" stroke-width="2" stroke-dasharray="5 3"/>
+  <g fill="#1f2328">
+    <text x="120" y="79">3 min window: 9,000 records, grow to 4</text>
+    <text x="216" y="109">4 min: 14,000 records, grow to 5</text>
+    <text x="336" y="139">5 min: 21,000 records, grow to 6</text>
+    <text x="480" y="169">6 min: 36,000 records, shrink to 4</text>
+    <text x="464" y="199" text-anchor="end">4 min: 18,000 records, grow to 5</text>
+    <text x="560" y="229" text-anchor="end">5 min: HTTP 503, shrink to 3</text>
+    <text x="560" y="259" text-anchor="end">3 min, same start: 15,000 records, grow to 4</text>
+    <text x="632" y="289" text-anchor="end">4 min: 22,000 records, sync range covered</text>
+  </g>
+  <line x1="40" y1="310" x2="746" y2="310" stroke="#656d76"/>
+  <g fill="#656d76" text-anchor="middle">
+    <text x="40" y="328">0</text>
+    <text x="280" y="328">10</text>
+    <text x="520" y="328">20</text>
+    <text x="736" y="328">29</text>
+    <text x="400" y="344">minutes from the start of the sync range</text>
+  </g>
+</svg>
